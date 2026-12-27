@@ -54,6 +54,8 @@ Usage was the real cost, and nobody was watching it. Every session is logged: mo
 - Cost per merged pull request in the skills repository fell from about $2.81 (6 to 11 December) to $1.84 (12 to 18) to $0.79 (19 to 22, partial). This is an estimate: spend covers the sampled sessions of one project, while pull requests cover the whole repository. Across all five repositories the figure is between roughly $0.5 and $1.7 per merged pull request. Because the token data covers only one project's cloud sessions, treat all these cost figures as lower bounds.
 - Other habits that came out of the logs: hand a long session over to a fresh one at about 100 tool calls, and use plain scripts, not the AI, for style checks, search and code generation.
 
+![Left: cost per merged pull request in the skills repository fell from about 2.81 dollars (6 to 11 December) to 1.84 (12 to 18) to 0.79 (19 to 22, partial week). Estimate, lower bound. Right: 24 of every 100 agent commits needed a real follow-up fix within two days (278 of 1,154). A first version said 62 percent, which was a measuring error.](img/07-two-numbers.svg)
+
 ## 4. The number that matters is rework
 
 Commits, lines and tasks per day tell you little about agents. The number to watch is rework: a change that needs a follow-up fix or a revert soon after.
@@ -75,7 +77,7 @@ My test machines are my own PCs. That is fine for private repositories and a bad
 
 ## What is in this repository
 
-Documents only: the workflow, the check and hooks, the task queue, the CI standard, usage accounting, the skills system, a security model and metric definitions, plus templates. There is nothing to run. Give the documents to your own coding agent, let it write the scripts for your stack, and read them before you run them. A short path to try this on an existing repository is in the [README](../../README.md#try-it-on-an-existing-repository).
+Documents only (plus a few animated SVG pictures, no scripts): the workflow, the check and hooks, the task queue, the CI standard, usage accounting, the skills system, a security model and metric definitions, plus templates. There is nothing to run. Give the documents to your own coding agent, let it write the scripts for your stack, and read them before you run them. A short path to try this on an existing repository is in the [README](../../README.md#try-it-on-an-existing-repository).
 
 ## Takeaways
 

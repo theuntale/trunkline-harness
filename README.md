@@ -2,7 +2,7 @@
 
 A written description of a **harness for working with coding agents**: how a solo developer with several repositories lets agents do the work while the human only decides.
 
-**This repository contains no code and nothing to run.** It is documentation: the processes, the rules, the data formats and the wiring between skills, tasks, CI and metrics. If you want to use it, point your own coding agent at these documents and let it write the scripts for your stack (see [adopting-with-an-agent](docs/09-adopting-with-an-agent.md)). You read what it wrote before you run it; the [security model](docs/10-security-model.md) explains why this is the safer way to take a harness.
+**This repository contains no code and nothing to run.** It is documentation (the only non-text files are a few SVG pictures with CSS animation and no scripts): the processes, the rules, the data formats and the wiring between skills, tasks, CI and metrics. If you want to use it, point your own coding agent at these documents and let it write the scripts for your stack (see [adopting-with-an-agent](docs/09-adopting-with-an-agent.md)). You read what it wrote before you run it; the [security model](docs/10-security-model.md) explains why this is the safer way to take a harness.
 
 > Created by [Anatolii Zhloba](https://github.com/theuntale) ([LinkedIn](https://www.linkedin.com/in/theuntale)). Personal project, best effort. No response time is promised. Not affiliated with any employer. Licence: Apache-2.0.
 
@@ -32,6 +32,10 @@ Poor fit: large teams that need human code review on every change, strict compli
 | [10 Security model](docs/10-security-model.md) | threats, what the harness guards, what it cannot |
 | [11 Metrics](docs/11-metrics.md) | KPIs, rework, digest, dashboard |
 | [Article: three weeks of agents running a pipeline](docs/articles/01-agents-ran-my-pipeline.md) | the numbers behind the harness, with the period and the method of each |
+| [Article: what an agent harness is, in plain words](docs/articles/02-the-shape-of-an-agent-harness.md) | the parts of a harness, told as a restaurant kitchen |
+| [Article: one change, start to finish](docs/articles/03-life-of-one-change.md) | the route of one task, and what each step prevents |
+| [Article: keeping cost and repeated mistakes under control](docs/articles/04-cost-and-repeated-mistakes.md) | session limit, skills, a few numbers |
+| [Article: who this is for, and who it is not for](docs/articles/05-who-it-is-for.md) | honest fit, the smallest useful start |
 | [Templates](templates/) | `CLAUDE.md` block, task row and file, handoff, dispatcher stub |
 
 ## Try it on an existing repository
@@ -52,5 +56,9 @@ Start read-only. Nothing below changes your repository until step 2, and every s
 ## Licence
 
 Apache-2.0, see `LICENSE` and `NOTICE`.
+
+## Pictures
+
+The animated pictures in [docs/articles/img](docs/articles/img) are SVG files with CSS animation only: no scripts, no external references. They were made with AI and carry an embedded Content Credentials (C2PA) block that says so. It is left in on purpose and is not hidden.
 
 <sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>
