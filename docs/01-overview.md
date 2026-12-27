@@ -1,0 +1,78 @@
+# 01 Overview
+
+## Principles
+
+1. **Mechanisms over memory.** A rule that matters is enforced by a script, a hook, a test or CI. A rule that only lives in a prompt gets forgotten. Prose rules exist only where no tool can check them, and the rules registry marks them as such.
+2. **Deterministic first, model second.** Checks, linting, searching, formatting and bookkeeping are scripts. The model reads their short result (`OK`, or the last 60 lines).
+3. **One task, one thread.** Context is the main cost and the main source of drift. A new task is a new session with a short brief.
+4. **Trunk-based.** Agents push small commits to `main` after a green gate. Branches and PRs exist for risky changes after the first release.
+5. **Never wait.** An agent never sleeps, polls or watches CI or PRs. It pushes, makes one blocking verdict call at most, writes a report and ends. Automation catches red CI later.
+6. **The human is on the loop.** The owner sets goals and order, answers `needs-owner` rows (canon, money, publishing, licences, anything irreversible), and reads a digest.
+7. **Measure, then change.** Every process change cites a measured reason (tokens, rework, queue time), and a new guard is trialled in advisory mode on all projects before it can fail a build.
+
+## Components
+
+```
+owner: goals, order, daily cap
+        |
+   backlog (table in the repo) <---- intake: issues / chat -> rows
+        | next
+   dispatcher (coordinator session or scheduled routine)
+        | brief: task ID, row, docs to read, acceptance, model
+   worker session (one task)
+        | tests first -> gate -> push main
+   CI (self-hosted or hosted)  --verdict-->  worker: fix once / revert / end
+        |
+   close (row done on green)  ->  digest (owner, daily/weekly)
+        ^
+   metrics: tokens, rework, usage, CI minutes, KPIs  ->  dashboard
+```
+
+| Component | Purpose | Doc |
+|---|---|---|
+| Gate | One command that prints `OK` or the failing tail; also a push hook | [03](03-gate-and-hooks.md) |
+| Session hooks | Budget warnings and blocks, usage log, token summary, wait denial | [03](03-gate-and-hooks.md), [06](06-token-economy.md) |
+| Task factory | Backlog, claim lock, dispatcher gate, CI verdict, close, digest | [04](04-task-factory.md) |
+| CI standard | Mechanical workflow rules, runners, batch model | [05](05-ci-standard.md) |
+| Token economy | Model routing, session budget, accounting, savings | [06](06-token-economy.md) |
+| Skills | Central repository, sync into projects, usage tracking, reuse | [07](07-skills-system.md), [08](08-skills-catalog.md) |
+| Metrics | KPIs, rework, owner digest, dashboard | [11](11-metrics.md) |
+
+## Who decides what
+
+| Owner | Agents |
+|---|---|
+| goals, backlog order, daily cap | pick the next ready `auto` task |
+| `needs-owner` rows: canon, money, publishing, licences, hardware, irreversible actions | code, tests, CI, refactoring, docs that describe what was built |
+| release tags | `design` rows only where the project opted in: decide on the strong model, record as Proposed |
+| morning review | fix forward once, or revert their own commit |
+
+## Repositories in the model
+
+- **Project repos**: the products. Each carries a managed block in `CLAUDE.md`, a settings file with hooks, the harness scripts, synced skill copies, a backlog and a `skills.txt` configuration file.
+- **Central skills repo**: the single source of truth for skills, the standard, the harness scripts and the sync tool. Projects never edit their copies; fixes happen centrally and flow out by sync.
+- **Public repo (this one)**: documentation only, exported by hand from the central repo's docs after a private-term scan.
+
+## Configuration surface
+
+One small text file per project, `.claude/skills.txt`, one entry per line, `#` comments. Typical keys (all optional):
+
+| Key | Meaning |
+|---|---|
+| `standard: v1` | project follows the standard; sync installs the managed files |
+| `check: <command>` | the project's own check, first one found on the machine is used |
+| `backlog:` / `archive:` / `backlog-format: v1` | where the task table lives |
+| `wip: N`, `cap: N` | claimed tasks at once, claims per day |
+| `dispatch: on\|off` | unattended dispatcher kill switch (default off) |
+| `ci-max-wait: N` | minutes a single blocking CI verdict call may wait (0 = never) |
+| `risk: <glob>` | extra risk paths |
+| `model: sonnet` | default model written into settings |
+| `budget: off` | remove the session budget hook |
+| `red-main: block\|warn\|off` | refuse pushes while main is red |
+| `test-guard: warn\|fail\|off` | test-weakening guard |
+| `agents-check: v1`, `ci-standard: v1`, `private-terms: warn\|fail`, `quality: ...` | opt-ins to the mechanical checks |
+| skill names, one per line | skills copied into the project |
+
+Rule for every new key: default is off or advisory.
+
+<sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>

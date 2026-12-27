@@ -1,0 +1,56 @@
+# trunkline
+
+A written, tool-neutral description of a **harness for working with coding agents**: how a solo developer with several repositories lets agents do the work while the human only decides.
+
+**This repository contains no code and nothing to run.** It is documentation: the processes, the rules, the data formats and the wiring between skills, tasks, CI and metrics. If you want to use it, point your own coding agent at these documents and let it write the scripts for your stack (see [adopting-with-an-agent](docs/09-adopting-with-an-agent.md)). You read what it wrote before you run it; the [security model](docs/10-security-model.md) explains why this is the safer way to take a harness.
+
+> Created by [Anatolii Zhloba](https://github.com/theuntale) ([LinkedIn](https://www.linkedin.com/in/theuntale)). Personal project, best effort. No response time is promised. Not affiliated with any employer. Licence: Apache-2.0.
+
+## The idea in one paragraph
+
+Agents are fast and forgetful. The harness replaces memory and discipline with mechanisms: a **gate** that must pass before every push, a **backlog** that agents claim from one task at a time, **CI verdicts** that agents react to instead of waiting for, **budgets** that stop runaway sessions, **skills** that carry know-how into every project, and **metrics** that show whether any of it works. The human sets goals, answers the questions no tool can check, and reads a short morning digest.
+
+## Who it fits
+
+Good fit: one person (or a very small team) with several repositories, agents doing most of the implementation, trunk-based work, CI you control, cost sensitivity.
+Poor fit: large teams that need human code review on every change, strict compliance regimes, a single small repository (the overhead does not pay), anything not built around Claude Code and GitHub Actions without adaptation.
+
+## Map
+
+| Doc | What it answers |
+|---|---|
+| [01 Overview](docs/01-overview.md) | components, who decides what, how they fit together |
+| [02 Daily workflow](docs/02-workflow.md) | one change from claim to green CI; commits, risk changes, red main |
+| [03 The gate and hooks](docs/03-gate-and-hooks.md) | the pre-push gate, session hooks, deny lists: behaviour spec |
+| [04 Task factory](docs/04-task-factory.md) | backlog, claim lock, dispatcher, CI verdict, close, owner digest |
+| [Backlog format BF-v1](docs/backlog-format.md) | the table every tool reads |
+| [05 CI standard](docs/05-ci-standard.md) | workflow rules, runners, the batch model, docs-only changes |
+| [06 Token economy](docs/06-token-economy.md) | model routing, session budget, accounting, savings ledger |
+| [07 Skills system](docs/07-skills-system.md) | one central skill repo, sync into projects, intake, usage tracking |
+| [08 Skills and agents catalog](docs/08-skills-catalog.md) | every skill family, what it is for, how it is wired to tasks; subagent roles |
+| [09 Adopting with an agent](docs/09-adopting-with-an-agent.md) | build order, prompts to give your agent, acceptance tests for the result |
+| [10 Security model](docs/10-security-model.md) | threats, what the harness guards, what it cannot |
+| [11 Metrics](docs/11-metrics.md) | KPIs, rework, digest, dashboard |
+| [Article: three weeks of agents running a pipeline](docs/articles/01-agents-ran-my-pipeline.md) | the numbers behind the harness, with the period and the method of each |
+| [Templates](templates/) | `CLAUDE.md` block, task row and file, handoff, dispatcher stub |
+
+## Try it on an existing repository
+
+Start read-only. Nothing below changes your repository until step 2, and every step is one commit you can revert.
+
+**You need:** Git, a coding agent that supports project rules and hooks (written for Claude Code; adapt otherwise), and for the CI parts a GitHub repository with Actions and the `gh` CLI. Your agent writes any scripts, in a language you choose, and you read them before running.
+
+1. **Audit, read-only.** Give your agent [01 Overview](docs/01-overview.md), [03](docs/03-gate-and-hooks.md), [05](docs/05-ci-standard.md) and [11](docs/11-metrics.md), and ask: "Compare this repository with these documents. List what already exists (a check command, a push hook, CI verdicts, a backlog) and what is missing. Change nothing and write no files." You get a gap list and nothing else.
+2. **Rules block, on a branch.** Add the block from [templates/claude-block.md](templates/claude-block.md) to your `CLAUDE.md` on a new branch. It is text only; delete the lines about tools you have not built yet. Work one task with it before going further.
+3. **Gate.** Follow step 2 of the [build order](docs/09-adopting-with-an-agent.md) with the gate prompt there. Test it on a throwaway repository first: a failing check must block a push.
+4. Go on in the order of that document, one step per day, and stop whenever it already gives you what you need. Steps 1 to 4 hold most of the safety value.
+
+**Undo.** Revert the commit or delete the branch of any step. The harness lives only in files of your repository (`CLAUDE.md`, the agent's settings file, a script folder, workflow files). It installs nothing elsewhere. If a hook misbehaves, remove its entry from the settings file and the agent runs as before.
+
+**On a work repository:** hooks, settings and CI files are shared team files. Ask your team before changing them, and check your employer's rules on AI tools.
+
+## Licence
+
+Apache-2.0, see `LICENSE` and `NOTICE`.
+
+<sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>

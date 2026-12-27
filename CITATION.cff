@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this harness description, please cite it as below."
+title: "trunkline-harness"
+abstract: "A written, tool-neutral description of a harness for working with coding agents: gate, task factory, CI standard, token economy, skills and metrics. Documentation only."
+authors:
+  - family-names: "Zhloba"
+    given-names: "Anatolii"
+    alias: "TheUntale"
+repository-code: "https://github.com/theuntale/trunkline-harness"
+license: Apache-2.0

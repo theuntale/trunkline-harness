@@ -1,0 +1,75 @@
+# 07 Skills system
+
+## Layout
+
+One **central skills repository** is the single source of truth.
+
+```
+plugins/<plugin>/skills/<skill>/SKILL.md      the skill (+ references/, scripts/ if needed)
+standard/                                      the managed CLAUDE.md block, harness scripts, workflows
+tools/sync                                     copies skills + standard into a project
+docs/skill-meta/<skill>.json                       reuse verdict (+ size cap) per skill
+archive/<plugin>/<skill>                       skills no project lists (kept, not shipped)
+```
+
+Plugins group skills by domain (development process, media, a game, GUI, docs, third-party). The repo doubles as a Claude Code plugin marketplace, so a person can install a plugin without sync.
+
+A project lists what it needs in `.claude/skills.txt`, one skill name per line. Sync copies exactly those into `.claude/skills/`, removes unlisted copies (except `keep: <name>` for a project-owned skill), and records the source commit in a stamp file. `--check` exits non-zero if any copy differs.
+
+## Why copies and not a plugin install
+
+Cloud sessions see only what is committed in the repo. Copies in the project make the skill available in cloud threads, pinned to a known version, and let CI verify them. The cost is a sync step, which is automated.
+
+## Rules for skills
+
+- Never edit a copy in a project. A wrong skill is marked (`usage mark <skill> problem "<why>"`), the task is finished, and the fix goes to the central repo.
+- Frontmatter: `name`, `description` (third person: what it does, `Use when ...`, `Not for ...`; up to 500 characters; specific nouns, no words that match every task).
+- Core `SKILL.md` up to about 5 KB and a hard limit of 500 lines. Details go to `references/`, one level deep, each linked with "read when X".
+- Add only what the model does not already know. Prefer a default over a menu. A script or test beats prose.
+- No project names, paths, personal data or secrets inside skills. A skill used only by the central repo carries `metadata: scope: central` and is listed by no project.
+- Skills never say where their knowledge came from: no book, article or talk names or links. Licence notices and official tool documentation stay.
+- Third-party skills only with a commercial-use licence (MIT, Apache-2.0, BSD, CC0, CC BY), recorded in `NOTICE` with the author's licence file kept.
+- Every skill in `plugins/` is listed by at least one project; otherwise it moves to `archive/`.
+
+## Improving a skill (the loop)
+
+1. Inventory: usage report, sizes, which projects list it. Rank: marked problems, then used often and heavy.
+2. Find the gap with evidence: a problem mark, a failed run, a baseline failure on 2-3 realistic tasks, or a measurable defect (description too long, size over budget, duplicate, stale tool). No evidence, no edit.
+3. Research sources only for the gap; primary sources first, dates checked, a key claim needs two independent sources or one primary.
+4. Edit within budgets; net size must not grow without a baseline failure that justifies it.
+5. Check before and after on the same tasks, including one should-not-trigger prompt; grade blind where possible.
+6. Ship: gate `OK`, commit, one changelog line per change, sync does the rest. Cadence: top three candidates a month, or right after a problem mark; delete skills unused for 60 days instead of polishing them.
+
+## Intake and reuse (every new skill)
+
+Whenever anyone adds a skill (a project proposing one, a third-party skill), it is reviewed for **reuse**: does another project have the same need? A keyword-based tool proposes candidates (hint only); a verdict is recorded per skill in the reuse file; a test requires a verdict for every skill. If useful elsewhere it is offered or shipped to those projects.
+
+## Sync automation
+
+A workflow on push to `standard/**` or `plugins/**` syncs the copies to every project that lists the skill, behind each project's own gate, and opens an issue on failure. Sync stamps are derived, not committed (committing them caused conflict cascades). A risky change (hooks, settings) is canaried on the project with the fastest CI first.
+
+## Usage tracking
+
+A tiny local log, written by async hooks, no model, no server, no network. Events: skill activated (by the model or by a typed command), activation failed, tool failed later in a session that loaded a skill, a normalised failure signature, session end, an explicit mark, a sync. Fields: schema version, UTC time, event, skill, source, scope, source commit of copies, project folder name, random device id, hashed session id, subagent type. Never prompts, arguments, tool input or output, code, paths or transcripts. One JSONL per month and device; a ship step copies new events to a data branch so cloud sessions count too.
+
+Reports: which skills are used, which are dead weight (unused 14-60 days), problem marks, activation failures, and repeating tool-failure signatures across sessions (a failure that repeats in three or more sessions deserves a rule, test or skill line). Coverage is counted from hook events only, so hookless sessions are reported as unknown, not as unused.
+
+## Phone and web chat
+
+Skills can be bundled as zips (Claude Code-only frontmatter keys stripped) and uploaded to the account for use in chat. Do not upload one a project already syncs unless it is needed on the phone.
+
+## Task wiring
+
+Tasks and skills meet in three places:
+
+| Place | How |
+|---|---|
+| Task row | the task file names the skill to load (`Use skill X`); the dispatcher brief repeats it |
+| Skill description | the trigger wording makes the model load it at the right moment (`Use when taking a backlog task by ID`) |
+| Gate | skill-independent rules live in the gate, so a missing skill does not drop a rule |
+
+The managed `CLAUDE.md` block is deliberately short (it is re-read every call); everything detailed lives in skills that load on demand.
+
+How to share one set of skills across projects, people and tools (marketplace, synced copies, submodule, shared folder, organisation settings, an `AGENTS.md` index), with a table to choose a way: [SHARING.md](https://github.com/theuntale/scriptless-devops-skills/blob/main/docs/SHARING.md).
+
+<sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>

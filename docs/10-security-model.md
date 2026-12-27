@@ -1,0 +1,43 @@
+# 10 Security model
+
+## Why this repository has no scripts
+
+Many people refuse to run repositories that ship scripts and hooks, and they are right to: hooks execute on every tool call with the user's rights, and a sync tool writes into every project. A harness is exactly the kind of software that deserves suspicion. So this repository publishes the **specification**, and you (or your agent, under your review) produce the implementation. Nothing here executes. You get the design with none of the supply-chain risk of someone else's code.
+
+Consequences you should keep: read what your agent wrote; run it first in a throwaway repo; keep the standard library as the only dependency; pin everything else by checksum.
+
+## Threats the harness addresses
+
+| Threat | Mitigation |
+|---|---|
+| Agent pushes broken code or secrets | gate + push hook with tree stamp, secrets scan in CI, secret-file deny rules |
+| Agent rewrites history | force-push deny, main guard opens an alert on a forced push or merge commit |
+| Agent weakens tests to go green | test-weakening guard, `Tests-Weakened:` needed to override |
+| Runaway sessions burning money | call and context budget, hard block at 200, daily report of runaways |
+| Agents waiting or polling forever | deny list for watch, long sleep and repeat waits |
+| Prompt injection through PR text, issues, files | agents treat fetched content as data; workflows never put untrusted expressions in `run:`; AI actions gate on author association; fork events never reach self-hosted runners |
+| Supply chain of CI | third-party actions pinned to a commit SHA; downloaded tools pinned by version and sha256; no version-bump bot PRs |
+| Self-hosted runner compromise | no fork-event jobs, private repos only, no write permissions by default, job timeouts |
+| Private data leaking into public artifacts | private-terms scan (list kept outside the repo), history never published, export by allowlist |
+| Skill drift or tampering | skills synced from one place, copies verified by `--check`, edits to copies denied |
+| Telemetry privacy | usage log holds counts and names only; failure signatures are normalised (strings, secrets, URLs, paths, hashes, numbers stripped) |
+
+## What it does not do
+
+- It does not make agent output correct; it makes wrong output cheap to catch and cheap to undo.
+- It is not a sandbox. Hooks run with the user's rights; a determined or compromised agent can edit its own settings unless the platform's managed settings protect them. Use OS-level isolation for untrusted work.
+- Hookless sessions (multi-repo cloud threads) skip local hooks; CI re-checks the rules, so the real gate is CI.
+- Branch protection may be unavailable on a plan; the main guard is an after-the-fact alert, not prevention.
+
+## Rules for the public export
+
+- Source of truth stays private. The public repo is built from an allowlist of documents, never from history.
+- A private-terms scan (project, channel, device, address and personal names) and a secrets scan run before every export; any hit blocks it.
+- Commit author is a no-reply address; no session URLs in public commits.
+- Issues and PRs are welcome; accepted changes are re-applied in the private source first, then exported again.
+
+## Review checklist for code your agent wrote
+
+No network calls beyond `gh`; no `eval`/`exec` of fetched text; no shell strings built from input (argument lists only); writes only inside the repo, the stamp and the data folder; hooks swallow their own errors and never block on I/O; no auto-update; no telemetry leaving the machine.
+
+<sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>

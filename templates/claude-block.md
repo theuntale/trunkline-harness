@@ -1,0 +1,16 @@
+<!-- trunkline-standard:begin v1 -->
+
+## Trunkline standard (v1)
+
+- Trunk until release: `git fetch`, `git rebase origin/main`, push to `main` only after the gate printed `OK` on that tree. No merge commits, never force-push.
+- Risk change (protocol or save format, settings schema, CI, dependencies, architecture decision, more than ~400 changed lines): pin it with a test; after release it goes through a PR labelled `risk` that merges itself on green CI.
+- Never wait for, poll or subscribe to a PR or a CI run. After a push: at most one blocking CI-verdict call, then end the session with a short report.
+- Merged PR: its branch is deleted. A session leaves no pushed branch behind.
+- Commits: Conventional Commits, English, task ID in the scope (`feat(PX-3): ...`). If your push turned CI red: fix it once, or revert your own commit, now.
+- Ask the owner about canon, money, publishing and anything irreversible.
+- Local first: checks, lint, search and codegen run as scripts; read tails of logs, never whole logs. CI jobs run sequentially, no matrix fan-out.
+- Tokens: one task per thread. Hand off at about 100 tool calls (warn at 60, block at 200). Cheap model by default, the expensive one only for design or after two failed tries.
+- Subagents only to isolate a big read, to get a blind second look, or for parallel work on disjoint paths. They never push.
+- Skills are copies of a central skill repository, never edited in a project. A wrong skill is marked, then fixed centrally.
+
+<!-- trunkline-standard:end -->
