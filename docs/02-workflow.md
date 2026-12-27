@@ -8,7 +8,7 @@
 4. Run only the failing tests while fixing; then run the **gate** once. It prints `OK` or the last 60 lines of the failing step.
 5. Risk change? Add a test that pins the risky behaviour first (see below).
 6. One commit with code, tests and a changelog fragment. Rebase, push to `main`. The push hook refuses the push unless the gate passed on this exact tree.
-7. At most one blocking CI-verdict call. Green: report and end. Red: fix forward once; still red: revert your own commit, push, mark the row `reverted`. Pending: end with a short brief for whoever collects.
+7. At most one blocking CI-verdict call. Green: report and end. Red: fix forward once; still red: revert your own commit, push, mark the row `reverted`. A project that has automatic revert (below) does the revert for you. Pending: end with a short brief for whoever collects.
 8. Report: task, sha, CI verdict, token line, open questions. End the session. One claim per session.
 
 ## Commits
@@ -36,9 +36,19 @@ A change is a risk change when it touches: wire protocol or save format, setting
 
 When CI on `main` finishes red, a workflow opens one issue labelled `alert` and `needs-owner` and closes it when main is green again. While it is open, the gate refuses pushes unless a commit ahead of origin carries a `Fixes-red: <why>` trailer. Your own red push is yours: fix once or revert immediately. Never skip or weaken a test to get green; a quarantine exists only with proof that the test passed and failed on the same commit, a row that fixes it and an expiry; a guard flags deleted tests, removed assertions, new skip markers and `assert True`.
 
+### Automatic revert
+
+Where the project switches it on, the pipeline reverts a change that turned `main` red, without waiting for a person:
+
+1. CI on `main` finishes red for the head commit, and its parent was green.
+2. Before anything else, the failed jobs are **re-run once**. If the re-run passes, the test was flaky: the alert issue gets a comment and a `flaky` label with the link to the first attempt, and nothing is reverted.
+3. If the re-run is still red, a **revert pull request** is opened for the head commit and merges through the normal queue.
+
+It never reverts a merge commit, a bot commit, a revert, or a commit that is not a squash-merged PR (a person decides those), never opens a second revert for the same commit, and skips a red caused by infrastructure (no runner, quota). The mode is `observe` first (the alert only says which revert it would open), then `on` per project once a week of observe lines shows no wrong call.
+
 ## Branches and releases
 
-No pushed branch is left behind: merged PR branches are deleted (automerge does it; by hand otherwise), unmerged work is merged or removed. Releases are annotated SemVer tags `vX.Y.Z` on a green `main` commit and only the owner cuts them. Tags are never moved or deleted (deny rules enforce it). Non-release markers use a prefix (`baseline/...`, `archive/...`), never `v`.
+No pushed branch is left behind: merged PR branches are deleted (automerge does it; by hand otherwise), unmerged work is merged or removed. Releases are annotated SemVer tags `vX.Y.Z` on a green `main` commit and are cut automatically (see [04](04-task-factory.md#releases)); a person only has to act on a major one. Tags are never moved or deleted (deny rules enforce it). Non-release markers use a prefix (`baseline/...`, `archive/...`), never `v`.
 
 ## Long jobs: submit and exit
 

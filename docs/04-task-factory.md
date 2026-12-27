@@ -62,7 +62,7 @@ Failure modes: usage limit (row paused, cooldown), overlapping runs (loser gets 
 
 | Job | Trigger | Does |
 |---|---|---|
-| automerge | label `automerge`, workflow_run | squash-merges a PR when every workflow on its head is green; deletes the head branch; does not rebase when only behind main |
+| automerge | label `automerge`, workflow_run | squash-merges a PR when every workflow on its head is green and (with landing on, below) its head already contains `main`; deletes the head branch |
 | alert | CI on main finishes red | one issue per incident, closed when green; scheduled workflows get their own alert issue |
 | close | CI green | `close <sha>` |
 | branches | schedule | sweeps merged and closed PR branches |
@@ -74,6 +74,20 @@ Failure modes: usage limit (row paused, cooldown), overlapping runs (loser gets 
 
 The risk audit takes three random merged `risk` PRs of the week (seeded by ISO week, skipping those audited), applies rule-based blind findings (`blocker`, `warn`, `info`) as digest lines; a blocker (red CI on the merge commit, or a later revert) opens a `needs-owner` issue. It reports only.
 
+## Landing: `main` only moves to a tested state
+
+Without branch protection (not available on every plan), many PRs that were green against an old `main` can merge and break it together. The landing rule closes this per project (`landing: observe|on|off`, `observe` first):
+
+- A green PR is merged only when its head **already contains the current `main`**. A PR that is behind gets its branch updated and its CI runs again on that state.
+- One PR is in flight at a time; the others are `queued`. The slot is released after 60 minutes so a hung run cannot block the queue.
+- The update needs a token that can start checks (a push made with the default job token starts none). Without it the mode acts as `observe`.
+- Rule to build, not yet shipped: a small PR must not overtake a PR whose CI is already running, even if the small one is up to date. Each such merge moves `main`, the running PR is updated, its tests restart, and a heavy PR can starve for hours.
+- Backlog files conflict constantly; a PR whose only conflicts are rows of the backlog gets `main` merged in by row ID. Anything else stays a conflict.
+
+**Landing lock.** A person or a batch job that pushes to `main` directly sets a lock (an issue with a label, valid 2 hours). While it is open the queue holds every PR except those labelled `landing`, and the nightly sync skips the repo and tries again next night.
+
+Together with automatic revert ([02](02-workflow.md)) this gives the stability goal: a change that breaks CI is detected, re-run once, and reverted automatically.
+
 ## Intake
 
 Owner message in chat becomes a backlog row (draft one issue or row per task, never batch a whole wave into one thread). Later, an issue label feeds the same table through the intake workflow. Splitting rule: one task per theme; threads claim rows so they do not overlap.
@@ -84,6 +98,20 @@ Done tasks with sha and CI, reverts and blocked rows with reasons, `status` owne
 
 ## Releases
 
-Annotated SemVer tags by the owner only; the factory prepares notes and an owner row. A broken release is fixed by the next PATCH, never by moving a tag.
+Annotated SemVer tags `vX.Y.Z` on a green `main` commit, never moved or deleted. One version covers everything the central repo ships to projects (skills, the standard, managed files, the sync tool); docs, tests and the repo's own CI never make a release.
+
+| Level | When |
+|---|---|
+| major | a project can break or must act: a check that warned now fails, a managed file removed, a config line changes meaning |
+| minor | something new, nothing breaks: a new skill, a new rule in warn mode |
+| patch | nothing to act on: wording, a bug fix in a tool |
+
+The level is read from commits (`type!:`, a `BREAKING CHANGE` or `Release:` trailer, `feat`, a new skill folder). A rule that goes from warn to fail must be marked major.
+
+**Cut automatically**, once a day before the nightly sync: only if a shipped path changed since the last tag, `main` is green and no alert or landing lock is open. No tag on quiet days. An urgent fix can force a patch tag. A broken release is fixed by the next PATCH, never by moving a tag.
+
+**Projects choose a channel** with one line in `skills.txt`: `skills-version: main` (default, newest commit), `latest` (newest tag) or `vX.Y.Z` (pinned). Going back is a one-line PR; the sync then runs that tag's own sync tool and standard. A rollback to a release older than a skill fails loudly instead of leaving a half state. Switch projects to `latest` one at a time and watch two nightly syncs first.
+
+Public documentation repos hold no scripts, so none of this applies there: tag by hand, rarely, with notes from the changelog.
 
 <sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>

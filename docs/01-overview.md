@@ -5,7 +5,7 @@
 1. **Mechanisms over memory.** A rule that matters is enforced by a script, a hook, a test or CI. A rule that only lives in a prompt gets forgotten. Prose rules exist only where no tool can check them, and the rules registry marks them as such.
 2. **Deterministic first, model second.** Checks, linting, searching, formatting and bookkeeping are scripts. The model reads their short result (`OK`, or the last 60 lines).
 3. **One task, one thread.** Context is the main cost and the main source of drift. A new task is a new session with a short brief.
-4. **Trunk-based.** Agents push small commits to `main` after a green gate. Branches and PRs exist for risky changes after the first release.
+4. **Trunk-based.** Agents push small commits to `main` after a green gate. Branches and PRs exist for risky changes after the first release. A broken change is re-run once and then reverted automatically, so `main` stays green without a person watching ([02](02-workflow.md), [04](04-task-factory.md)).
 5. **Never wait.** An agent never sleeps, polls or watches CI or PRs. It pushes, makes one blocking verdict call at most, writes a report and ends. Automation catches red CI later.
 6. **The human is on the loop.** The owner sets goals and order, answers `needs-owner` rows (canon, money, publishing, licences, anything irreversible), and reads a digest.
 7. **Measure, then change.** Every process change cites a measured reason (tokens, rework, queue time), and a new guard is trialled in advisory mode on all projects before it can fail a build.

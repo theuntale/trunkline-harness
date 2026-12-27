@@ -20,7 +20,15 @@ What exists, grouped by purpose, and the task it serves. Skill bodies are not pu
 | documentation | writing READMEs, runbooks, API docs | audience first, one authoritative doc per topic, link instead of duplicate |
 | llm-evaluation | measuring prompt or model quality | eval sets, automated metrics, LLM-as-judge with blind order, regression baselines |
 | mcp-builder | building an MCP server | tool design, error messages, pagination, tests |
+| process-awareness | the stuck signal fired, two facts contradict, a step is risky or hard to undo | stop and check your own explanation: facts with proof, what would disprove your version, who depends on the change, three ways it breaks, then go on, change, revert or ask |
+| ci-workflows | adding or editing a CI workflow or runner label | naming, shell per runner group, tokens, concurrency, a trial before `main`, how a change reaches projects |
+| incident-postmortem | red `main`, an alert issue, a stuck runner, a failed sync | triage in order, cause, fix, and one lasting change |
+| product-brief | an idea or request that will become several backlog rows | one page: problem, user, outcome, measure, non-goals; then rows with testable acceptance |
+| owner-review | the owner asks what waits for them | one short list, most unblocking first, with a recommended answer each; answers go back as row statuses |
+| working-style | interpreting an owner's request or approval | what a short "yes" approves, what to decide alone, what to leave to the owner, how to report |
 | python-testing-patterns, async-python-patterns | writing tests or async code | fixtures, parametrization, TDD; tasks, timeouts, queues |
+
+Skill names are examples; your agent picks its own. Skills added since the first version follow the same rule: one trigger sentence, a contract an agent can check, detail in `references/`. Domain skills for games, media and brand work are in family C and are not part of the core.
 
 ## B. Long-job skill (heavy local compute)
 

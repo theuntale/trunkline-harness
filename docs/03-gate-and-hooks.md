@@ -50,15 +50,24 @@ Subcommands worth having:
 
 The rule `check && push`, never `;` or a pipe, works because a failed check leaves no stamp.
 
+**A guard hook must fail closed for the dangerous action.** An agent harness blocks a call only on the hook's blocking exit code; any other failure (the interpreter is missing, a crash, a timeout) is a non-blocking error and the call goes through. So the push hook command must test for its interpreter first: with it, it runs the checks as usual; without it, it refuses `git push` (blocking exit code and a reason) and lets every other command run, so a machine without the interpreter can still commit. Do not make every hook failure block everything: that locks the whole session out. Test both paths: no interpreter plus push is refused, no interpreter plus `ls` or `git commit` runs.
+
 ## Session hooks
 
 | Hook | Event | Does | Blocking? |
 |---|---|---|---|
 | budget | `PostToolUse` | counts model calls and context size from the transcript increment; at 60 calls or 120k context adds a reminder to the model and a message to the user; at 100 calls or 160k says hand off now; repeats every 40 calls | never |
 | budget gate | `PreToolUse` | from 200 calls denies every tool except `git` and the harness scripts, tells the model to write a handoff and end; subagents are not blocked | yes |
+| stuck signal | `PostToolUse`, `PostToolUseFailure` | a pure counter over results (see below); warns the model, never blocks | warn only |
 | usage log | `PostToolUse` (Skill), `UserPromptExpansion`, failures, `SessionEnd` | appends skill events to a local JSONL; never prompts, arguments, output or paths | async |
 | token summary | `Stop` | writes one small JSON per session with counts only | async |
 | ship | `SessionEnd` | copies new events to a dedicated data branch | async |
+
+### Stuck-agent signal
+
+Two rules over the results of one session: `same` (the last 3 failures have the same fingerprint) and `many` (6 red results in a row that are not all equal: each fix opens a new error, or two errors take turns). A passing check is the only reset; a parallel batch counts as one result and a "confirmation needed" answer is neutral. The fingerprint is a hash of the sorted failing lines (test names, exceptions, linter findings) without folders, numbers and hashes, so the same failure on another machine is the same failure. The message tells the model to stop and check its own explanation before the next attempt. Cloud sessions have no hooks, so the gate prints the same note.
+
+It stays a **warning**. Measured on 61 signals labelled by hand from the content: precision 0.47 overall, 0.71 for `same`, 0.30 for `many`. Raising the thresholds only dropped real signals, so the gain came from changing what is counted. A rule may become a block only when at least 90 % of at least 30 labelled reports were real.
 
 Hooks load only when the session starts **inside** the project. A multi-repo cloud session has none, so CI re-checks the hook rules (`verify`) and is the real gate there.
 

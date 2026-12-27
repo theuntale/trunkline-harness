@@ -55,6 +55,15 @@ Order of preference: (1) `paths`/`paths-ignore` filters; (2) a scope step that d
 
 Exceptions: `ci-allow: <rule> <file> until YYYY-MM-DD <reason>`; an expired exception fails.
 
+## Two levels of checks
+
+Every automatic check has one of two levels, so a text change cannot stop the pipeline:
+
+- **Bug (blocks):** a skill no longer loads, a secret or private data in a file, a missing licence, a parsed file that is broken, a workflow rule marked FAIL.
+- **Warning (merges):** everything else. Warnings are listed, fixed in batches, and become bugs only past a second limit (a count or an age).
+
+A new rule starts as a warning, is run in advisory mode against **all** projects first (a contract test), and fails only after that. Checks are never switched off to get green. A synced file that changes a gate reaches projects through the sync, so the central repo is the only place a rule is edited.
+
 ## Naming
 
 Workflow files kebab-case; standard managed ones carry a prefix, project-owned ones do not; per-push CI of every repo is `ci.yml` named `CI`. Workflow `name:` is short human text without commas. Every job has a kebab-case id and a `name:` that says the action with the runner in brackets. Every `workflow_run.workflows` entry equals an existing workflow's `name`. A test checks all of it.
