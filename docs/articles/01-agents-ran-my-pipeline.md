@@ -1,8 +1,8 @@
 # I let AI agents run my dev pipeline for three weeks. Here is what the numbers say.
 
-Most writing about AI coding agents is about prompts. This one is about the thing around them: the harness.
+This article is about the harness around AI coding agents: the checks, the queue and the accounting that surround the prompts.
 
-For about three weeks I ran five repositories (a strategy game, a video-editing tool, a multiplayer game server, a YouTube channel repo and the harness itself) with Claude Code agents making most of the commits. What kept it from turning into a mess was not a smarter model. It was a handful of boring, deterministic rules enforced by checks instead of prose. This repository describes that harness in documents, with no code, so you can read it before you trust it.
+For about three weeks I ran five repositories (a strategy game, a video-editing tool, a multiplayer game server, a YouTube channel repo and the harness itself) with Claude Code agents making most of the commits. What kept it from turning into a mess was a handful of boring, deterministic rules enforced by checks instead of prose. This repository describes that harness in documents, with no code, so you can read it before you trust it.
 
 **Period and sources.** All numbers below cover 5 to 23 December 2026 unless a line says otherwise. Git and GitHub numbers are measured over the whole period. CI numbers are measured on a shorter slice (see section 1). Token numbers cover only the cloud sessions of one coordinating project, not my own PC sessions, so total spend is understated. I mark each number as measured or estimated, and I list what I could not measure.
 
@@ -47,11 +47,11 @@ Commits, lines and tasks per day are vanity numbers for agents. The number to wa
 
 My first version of the tool said 62% over 48 hours. It was wrong in an instructive way: it counted any later fix that touched the same file, including synced boilerplate and backlog edits. After excluding copies and bookkeeping files, and requiring the fix to share a task id or the very lines of the original change, the number was **24%: 278 of 1,154 agent-made commits**, five repositories, 5 to 23 December. Per repository: 30%, 22%, 7%, 36% and 7%.
 
-That is high, and it is honest: roughly one agent commit in four needed a real follow-up fix within two days. It exposed vague backlog rows, bad prompts and flaky tests better than any review did. The line numbers used to match a fix to its original commit are approximate. This is not the industry "deployment rework rate" or "change fail rate"; do not compare them.
+That is high: roughly one agent commit in four needed a real follow-up fix within two days. It exposed vague backlog rows, bad prompts and flaky tests better than any review did. The line numbers used to match a fix to its original commit are approximate. This is not the industry "deployment rework rate" or "change fail rate"; do not compare them.
 
 ## 5. Do not run strangers' code on your own machines
 
-My runners are my own PCs. That is fine for private repositories and a bad idea for a public one: a pull request from a stranger can run code on your hardware. The [security model](../10-security-model.md) says where the line is. This repository has one workflow, a pinned secrets scan on a GitHub-hosted runner.
+My runners are my own PCs. That is fine for private repositories and a bad idea for a public one: a pull request from a stranger can run code on your hardware. The [security model](../10-security-model.md) says where the line is. This repository has no workflows and no scripts at all.
 
 ## What did not work
 
