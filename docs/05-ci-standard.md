@@ -74,6 +74,6 @@ A weekly audit lists waste (see factory doc) and keeps one issue open while ther
 
 ## No version-bump bots, no model review
 
-Dependency bump PRs and model-based PR review were removed on purpose (cost, noise, reviewer fatigue). Alerts stay on as notifications. Bumps are done by hand or by a backlog row.
+Dependency bump PRs and model-based PR review were removed on purpose (cost, noise, reviewer fatigue). Alerts stay on as notifications. Bumps are done by hand or by a backlog row. Pins by commit SHA do not update themselves, so review them by hand on a schedule (for example monthly) and when a security advisory names an action you use.
 
 <sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>

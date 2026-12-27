@@ -24,7 +24,7 @@ Stop after any step if it already gives what you need. Steps 1-4 alone are most 
 
 Replace the bracketed parts. One prompt per session, review the diff, run its tests.
 
-**Gate.** "Read docs/03-gate-and-hooks.md. Write `gate.py` in Python 3 standard library only, for a repo whose check command is `[cmd]`. Implement `check`, `hook` and the stamp. Output contract: `OK` or failing step plus the last 60 lines. Write tests first, including: a failed check leaves no stamp, a forced push is denied, `check; push` with a failing check is refused. No network access, no file writes outside the repo and a stamp file, no `eval`, no shell strings built from input."
+**Gate.** "Read docs/03-gate-and-hooks.md. Write `gate.py` in Python 3 standard library only, for a repo whose check command is `[cmd]`. Implement `check`, `hook` and the stamp. Output contract: `OK` or failing step plus the last 60 lines. Write tests first, including: a failed check leaves no stamp, a forced push is denied, `check; push` with a failing check is refused, the gate run after the commit stamps the tree that is pushed, a push without a stamp is refused, and with no interpreter available `git push` is refused (exit code 2) while `ls` and `git commit` still run. No network access, no file writes outside the repo and a stamp file, no `eval`, no shell strings built from input."
 
 **Factory.** "Read docs/04-task-factory.md and docs/backlog-format.md. Write `factory.py` with `deps`, `next`, `claim`, `sync`, `ci`, `lint`, `status`. Stdlib only; GitHub access only through the `gh` CLI. Tests use a temporary git repo with a bare remote; cover the double-claim race."
 

@@ -17,13 +17,13 @@ Exactly these paths and one line each. Dashboard and factory find the backlog on
 ```
 | ID | Task | Depends | Priority | Tag | Status | Acceptance |
 |---|---|---|---|---|---|---|
-| ST-22 | Render manifest ... | other-repo#CF-1, ST-20..ST-21 | P2 | auto | todo | Test: ... / `command` / `tasks/ST-22.md` |
+| PX-22 | Render manifest ... | other-repo#PX-1, PX-20..PX-21 | P2 | auto | todo | Test: ... / `command` / `tasks/PX-22.md` |
 ```
 - Columns are found by header name. Required: `ID`, `Task`, `Depends`, `Tag`, `Status`. `Priority` and `Acceptance` (or `Details`) are recommended; other columns are allowed.
-- **ID**: `PREFIX-N` (`ST-20`, series `EX-R2`, intake `ST-I12`, phase style `T1.3`). Never renumbered or reused; task commits carry it as the Conventional Commit scope.
-- **Depends**: `—`/empty, local IDs, ranges `ST-20..ST-23`, other repos `repo#ID`.
+- **ID**: `PREFIX-N` (`PX-20`, series `SEC-2`, intake `PX-I12`, phase style `T1.3`). Never renumbered or reused; task commits carry it as the Conventional Commit scope.
+- **Depends**: `—`/empty, local IDs, ranges `PX-20..PX-23`, other repos `repo#ID`.
 - **Priority**: empty (= P5) or `P0`..`P9`; `next` takes the lowest, then queue order.
-- **Tag**: `auto`, `auto+local`, `auto+local+gpu`, `mech`, `design`, `studio`, `needs-owner` (👤: only the owner decides or does it).
+- **Tag**: `auto`, `auto+local`, `auto+local+gpu`, `mech`, `design`, `batch`, `needs-owner` (👤: only the owner decides or does it).
 - **Status** starts with `todo`, `in-progress`, `blocked`, `done` or `reverted`; details go in brackets: `done (abc1234, CI green)`, `blocked (reason)`, `todo (slice 1 done: ...)`. Not done until the status starts with `done` or the ID is in the archive.
 - **Acceptance** of every open `auto` row names a test, a `command` or a PASS verdict (`factory lint`).
 - Archive rows: any table with `ID` and `Task` columns (extra: commit, date).

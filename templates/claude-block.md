@@ -3,7 +3,7 @@
 ## Trunkline standard (v1)
 
 - Trunk until release: `git fetch`, `git rebase origin/main`, push to `main` only after the gate printed `OK` on that tree. No merge commits, never force-push.
-- Risk change (protocol or save format, settings schema, CI, dependencies, architecture decision, more than ~400 changed lines): pin it with a test; after release it goes through a PR labelled `risk` that merges itself on green CI.
+- Risk change (protocol or save format, settings schema, CI, dependencies, architecture decision, more than ~400 changed lines): pin it with a test; after release it goes through a PR labelled `automerge` that merges itself on green CI (the marker label `risk` is added for the digest).
 - Never wait for, poll or subscribe to a PR or a CI run. After a push: at most one blocking CI-verdict call, then end the session with a short report.
 - Merged PR: its branch is deleted. A session leaves no pushed branch behind.
 - Commits: Conventional Commits, English, task ID in the scope (`feat(PX-3): ...`). If your push turned CI red: fix it once, or revert your own commit, now.

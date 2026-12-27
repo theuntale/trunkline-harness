@@ -16,7 +16,7 @@ A table in the repo, one format everywhere: [BF-v1](backlog-format.md). Row orde
 | `mech` | mechanical work (formatting, ledger rows, doc checks); failure is redone on the default and logged as escalated | smallest |
 | `auto+local[+gpu]` | needs the owner's machine or GPU | default |
 | `design` | decision work where the project opted in; recorded as Proposed | strong, then hand the plan to the default |
-| `studio` | a batched long job (see skills catalog) | default |
+| `batch` | a batched long job (see skills catalog) | default |
 | `needs-owner` | only the owner decides or does it | none |
 
 ## Operations
@@ -45,7 +45,7 @@ The `in-progress` status is the first commit on `main`. Because the push is the 
 
 ## Worker protocol
 
-Run in this order, exactly once per session: claim; sync; read row and named docs; tests first; smallest change; gate; commit; rebase; push; one CI verdict; report; end. The detail is in [02 Daily workflow](02-workflow.md). Mid-task design questions: implement the documented default as data marked Proposed if there is one, else stop, add a `design` or `needs-owner` row and set the task `blocked (<reason>)`.
+Run in this order, exactly once per session: claim; sync; read row and named docs; tests first; smallest change; commit; rebase; gate; push; one CI verdict; report; end. The detail is in [02 Daily workflow](02-workflow.md). Mid-task design questions: implement the documented default as data marked Proposed if there is one, else stop, add a `design` or `needs-owner` row and set the task `blocked (<reason>)`.
 
 ## Dispatcher
 
@@ -80,13 +80,13 @@ Without branch protection (not available on every plan), many PRs that were gree
 
 - A green PR is merged only when its head **already contains the current `main`**. A PR that is behind gets its branch updated and its CI runs again on that state.
 - One PR is in flight at a time; the others are `queued`. The slot is released after 60 minutes so a hung run cannot block the queue.
-- The update needs a token that can start checks (a push made with the default job token starts none). Without it the mode acts as `observe`.
+- The update needs a token that can start checks (a push made with the default job token starts none). Without it the mode acts as `observe`. The same limit applies to automerge, alert, close and revert: a merge or push made with the default job token does not start CI on `main`, so they need a GitHub App token or a fine-grained personal access token with the Contents, Pull requests and Actions permissions for the repository (see [10](10-security-model.md)).
 - Rule to build, not yet shipped: a small PR must not overtake a PR whose CI is already running, even if the small one is up to date. Each such merge moves `main`, the running PR is updated, its tests restart, and a heavy PR can starve for hours.
 - Backlog files conflict constantly; a PR whose only conflicts are rows of the backlog gets `main` merged in by row ID. Anything else stays a conflict.
 
 **Landing lock.** A person or a batch job that pushes to `main` directly sets a lock (an issue with a label, valid 2 hours). While it is open the queue holds every PR except those labelled `landing`, and the nightly sync skips the repo and tries again next night.
 
-Together with automatic revert ([02](02-workflow.md)) this gives the stability goal: a change that breaks CI is detected, re-run once, and reverted automatically.
+Together with automatic revert ([02](02-workflow.md)) this aims at a stable `main`: a squash-merged PR that breaks CI is detected, re-run once, and reverted automatically. It is optional, starts in observe mode, and does not cover direct pushes; its effect is not yet measured.
 
 ## Intake
 

@@ -27,7 +27,6 @@ Cloud sessions see only what is committed in the repo. Copies in the project mak
 - Core `SKILL.md` up to about 5 KB and a hard limit of 500 lines. Details go to `references/`, one level deep, each linked with "read when X".
 - Add only what the model does not already know. Prefer a default over a menu. A script or test beats prose.
 - No project names, paths, personal data or secrets inside skills. A skill used only by the central repo carries `metadata: scope: central` and is listed by no project.
-- Skills never say where their knowledge came from: no book, article or talk names or links. Licence notices and official tool documentation stay.
 - Third-party skills only with a commercial-use licence (MIT, Apache-2.0, BSD, CC0, CC BY), recorded in `NOTICE` with the author's licence file kept.
 - Every skill in `plugins/` is listed by at least one project; otherwise it moves to `archive/`.
 
@@ -52,7 +51,7 @@ The sync copies skills to every project that lists them, behind each project's o
 
 ## Usage tracking
 
-A tiny local log, written by async hooks, no model, no server, no network. Events: skill activated (by the model or by a typed command), activation failed, tool failed later in a session that loaded a skill, a normalised failure signature, session end, an explicit mark, a sync. Fields: schema version, UTC time, event, skill, source, scope, source commit of copies, project folder name, random device id, hashed session id, subagent type. Never prompts, arguments, tool input or output, code, paths or transcripts. One JSONL per month and device; a ship step copies new events to a data branch so cloud sessions count too.
+A tiny local log, written by async hooks, no model, no server; the logging itself uses no network (the ship step below does push to your own repository). Events: skill activated (by the model or by a typed command), activation failed, tool failed later in a session that loaded a skill, a normalised failure signature, session end, an explicit mark, a sync. Fields: schema version, UTC time, event, skill, source, scope, source commit of copies, project folder name, random device id, hashed session id, subagent type. Never prompts, arguments, tool input or output, code, paths or transcripts. One JSONL per month and device; a ship step copies new events to a data branch so cloud sessions count too.
 
 Reports: which skills are used, which are dead weight (unused 14-60 days), problem marks, activation failures, and repeating tool-failure signatures across sessions (a failure that repeats in three or more sessions deserves a rule, test or skill line). Coverage is counted from hook events only, so hookless sessions are reported as unknown, not as unused.
 

@@ -9,7 +9,7 @@ One entry point, `gate check`:
 - Runs the project's check (`check:` lines in `skills.txt`, first runnable one wins; lint, types, tests, format).
 - Runs the harness' own mechanical checks (below) as steps.
 - Output contract: exactly `OK` on success; otherwise the failing step names and the **last 60 lines** of its output plus a log path. Exit code non-zero on failure.
-- Records a stamp: a hash of the tree (HEAD plus working tree state) that passed. A failed check leaves no stamp.
+- Records a stamp for the commit that passed: the hash of the committed content tree (`git rev-parse HEAD^{tree}`, so it does not change when only a commit message or commit id changes), plus the patch-id of the change against `origin/main`. A rebase onto a newer `origin/main` does change the content tree; the patch-id is what recognises the same change after that rebase. A failed check leaves no stamp. The gate therefore runs **after** the commit (and after the rebase), on exactly what will be pushed; amending or committing again invalidates the stamp.
 
 Subcommands worth having:
 
@@ -26,7 +26,7 @@ Subcommands worth having:
 | Step | Rule |
 |---|---|
 | backlog lint | every open `auto` row has acceptance naming a test, a command or a PASS verdict; backlog format check where `backlog-format: v1` |
-| commit subjects | Conventional Commits for commits ahead of origin |
+| commit subjects | Conventional Commits for the commits ahead of origin (so the commit exists before the gate runs) |
 | commit trailers | task ID in scope; `Task:` trailer; code commits carry an ID |
 | one task per session | a second task commit in a claimed session fails |
 | claim present | task commits without a claim warn |
@@ -36,28 +36,28 @@ Subcommands worth having:
 | quality ratchet | size (file over 2 MB, total over 80 MB) and complexity (over 15) may not grow versus a baseline file |
 | private-terms | configured words must not appear in tracked files; list comes from an env var or a file outside the repo |
 | red-main | refuse while the alert issue is open unless `Fixes-red:` trailer |
-| budget report | prints `BUDGET:`/`HANDOFF:` lines; refuses at the block limit without a handoff file |
+| budget report | prints `BUDGET:`/`HANDOFF:` lines; at the block limit refuses until the handoff file exists |
 
 ### Push hook rules
 
 `PreToolUse` on the shell tool denies:
 
-- `git push` to `main` unless the stamp matches the tree being pushed, or the same patch cleanly rebased onto a newer origin (same patch-id; CI checks the combination);
+- `git push` to `main` unless a stamp already exists for the tree being pushed, or the same patch cleanly rebased onto a newer origin (same patch-id; CI checks the combination). The hook runs **before** the shell command, so it can only see a stamp written by an earlier call: the order is commit, rebase, `gate check` (its own call), then push;
 - any force push, and `--no-verify` style bypasses;
 - moving or deleting a release tag;
 - reading or writing secret files (`.env`, key files, credentials);
 - waiting: `gh pr checks --watch`, `gh run watch`, `sleep` of 30 seconds or more, a second blocking CI-verdict call in the same session.
 
-The rule `check && push`, never `;` or a pipe, works because a failed check leaves no stamp.
+Chaining `gate check && git push` in one call is only a convenience, and it works only if your hook is written to accept that exact chain (the shell then stops before the push when the check fails). Never `;` or a pipe: they push after a failed check. A hook that merely looks for a stamp refuses the chained form the first time, because the stamp does not exist yet when the hook runs. Test both forms. An optional second layer is a native `git pre-push` hook that applies the same stamp rule.
 
-**A guard hook must fail closed for the dangerous action.** An agent harness blocks a call only on the hook's blocking exit code; any other failure (the interpreter is missing, a crash, a timeout) is a non-blocking error and the call goes through. So the push hook command must test for its interpreter first: with it, it runs the checks as usual; without it, it refuses `git push` (blocking exit code and a reason) and lets every other command run, so a machine without the interpreter can still commit. Do not make every hook failure block everything: that locks the whole session out. Test both paths: no interpreter plus push is refused, no interpreter plus `ls` or `git commit` runs.
+**A guard hook must fail closed for the dangerous action.** In Claude Code a hook blocks a call only with exit code 2 (exit 1 is a non-blocking error); any other failure (the interpreter is missing, a crash, a timeout) is a non-blocking error and the call goes through. So the push hook command must test for its interpreter first: with it, it runs the checks as usual; without it, it refuses `git push` (exit code 2 and a reason on stderr) and lets every other command run, so a machine without the interpreter can still commit. Do not make every hook failure block everything: that locks the whole session out. Test both paths: no interpreter plus push is refused, no interpreter plus `ls` or `git commit` runs.
 
 ## Session hooks
 
 | Hook | Event | Does | Blocking? |
 |---|---|---|---|
 | budget | `PostToolUse` | counts model calls and context size from the transcript increment; at 60 calls or 120k context adds a reminder to the model and a message to the user; at 100 calls or 160k says hand off now; repeats every 40 calls | never |
-| budget gate | `PreToolUse` | from 200 calls denies every tool except `git` and the harness scripts, tells the model to write a handoff and end; subagents are not blocked | yes |
+| budget gate | `PreToolUse` | from 200 calls denies every tool except `git` and the harness scripts, tells the model to write a handoff and end; the handoff is written through a harness subcommand (for example `gate handoff`) or by allowing writes to that one file; subagents are not blocked | yes |
 | stuck signal | `PostToolUse`, `PostToolUseFailure` | a pure counter over results (see below); warns the model, never blocks | warn only |
 | usage log | `PostToolUse` (Skill), `UserPromptExpansion`, failures, `SessionEnd` | appends skill events to a local JSONL; never prompts, arguments, output or paths | async |
 | token summary | `Stop` | writes one small JSON per session with counts only | async |

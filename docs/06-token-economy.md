@@ -19,7 +19,7 @@ Measured on the owner's own sessions: most of the cost is **cache reads of long 
 | `/clear` between tasks; `/compact <focus>` only to continue the same task | rule |
 | Concise output style | settings `outputStyle` |
 
-Model order for a subagent: per-call `model`, then the agent file's `model`, then the env default, then the main model. A project's own agent keeps its model.
+Model order for a subagent (Claude Code sub-agents documentation, checked 2026-12): per-call `model`, then the agent file's `model`, then `CLAUDE_CODE_SUBAGENT_MODEL`, then the main model. Setting `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` makes the variable win over the agent file and per-call choices, so leave it unset if a project's own agent should keep its model.
 
 ## Task classes and escalation
 

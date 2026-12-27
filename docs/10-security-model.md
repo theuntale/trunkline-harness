@@ -20,7 +20,11 @@ Consequences you should keep: read what your agent wrote; run it first in a thro
 | Self-hosted runner compromise | no fork-event jobs, private repos only, no write permissions by default, job timeouts |
 | Private data leaking into public artifacts | private-terms scan (list kept outside the repo), history never published, export by allowlist |
 | Skill drift or tampering | skills synced from one place, copies verified by `--check`, edits to copies denied |
-| Telemetry privacy | usage log holds counts and names only; failure signatures are normalised (strings, secrets, URLs, paths, hashes, numbers stripped) |
+| Telemetry privacy | usage log holds counts, names and the fields listed in [07](07-skills-system.md#usage-tracking), never prompts, code or paths; failure signatures are normalised (strings, secrets, URLs, paths, hashes, numbers stripped) |
+
+## Tokens for automation
+
+Automerge, revert and the queue must start CI after their own pushes, which the default job token cannot do. Give them a GitHub App installation token or a fine-grained personal access token limited to one repository and to the permissions they need (contents, pull requests, actions). Store it as an Actions secret, rotate it, and never expose it to fork pull requests.
 
 ## What it does not do
 
@@ -38,6 +42,6 @@ Consequences you should keep: read what your agent wrote; run it first in a thro
 
 ## Review checklist for code your agent wrote
 
-No network calls beyond `gh`; no `eval`/`exec` of fetched text; no shell strings built from input (argument lists only); writes only inside the repo, the stamp and the data folder; hooks swallow their own errors and never block on I/O; no auto-update; no telemetry leaving the machine.
+No network calls beyond `gh`; no `eval`/`exec` of fetched text; no shell strings built from input (argument lists only); writes only inside the repo, the stamp and the data folder; hooks swallow their own errors and never block on I/O; no auto-update; no telemetry sent to third parties (the optional ship step copies counts to a branch of your own repository, nothing else).
 
 <sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>

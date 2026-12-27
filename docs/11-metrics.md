@@ -10,7 +10,7 @@ Rules: deterministic, no model, no personal data. Counts, ratios and durations o
 | Strong-model share | share of spend on the strong tier; target under 20 % |
 | Median startup context | everything loaded before the first prompt |
 | Runaway sessions | local 120+ calls; cloud over a few dollars in one day |
-| **Rework rate** | commits made by an agent (trailer with the agent name or session) that within 48 h are reverted (`This reverts commit`) or followed by a `fix` commit touching at least one of the same files; per model, project and week. Fix commits are not counted as base, only as the signal. Squash merges lose the model name, so compare by project and week too |
+| **Rework rate** | commits made by an agent (trailer with the agent name or session) that within 48 h are reverted (`This reverts commit`) or followed by a `fix` commit that touches the same changed lines (overlapping files alone gave a false 62 %: a measuring error); per model, project and week. Fix commits are not counted as base, only as the signal. Squash merges lose the model name, so compare by project and week too |
 | CI red-after-push | agent commits whose own check runs finished red |
 | Claim to green time | claim commit to green CI of the task commit |
 | Queue time p90 | wait for a runner per workflow |

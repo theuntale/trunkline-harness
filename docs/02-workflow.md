@@ -5,9 +5,9 @@
 1. **Claim** the task (factory) so no other session takes it. Claim is a status-only commit pushed to `main` first; the loser gets `TAKEN` and stops.
 2. `git fetch origin main && git rebase origin/main`. Read the task row, its task file and only the documents they name.
 3. **Tests first** from the acceptance criteria; watch them fail. Then the smallest code that passes. Stay inside the task: something else broken becomes a new backlog row, not a drive-by fix.
-4. Run only the failing tests while fixing; then run the **gate** once. It prints `OK` or the last 60 lines of the failing step.
+4. Run only the failing tests while fixing.
 5. Risk change? Add a test that pins the risky behaviour first (see below).
-6. One commit with code, tests and a changelog fragment. Rebase, push to `main`. The push hook refuses the push unless the gate passed on this exact tree.
+6. One commit with code, tests and a changelog fragment. Rebase onto `origin/main`, then run the **gate** once on that commit: it prints `OK` or the last 60 lines of the failing step. Push to `main`. The push hook refuses the push unless the gate passed on this exact tree; a new commit or amend means running the gate again.
 7. At most one blocking CI-verdict call. Green: report and end. Red: fix forward once; still red: revert your own commit, push, mark the row `reverted`. A project that has automatic revert (below) does the revert for you. Pending: end with a short brief for whoever collects.
 8. Report: task, sha, CI verdict, token line, open questions. End the session. One claim per session.
 
