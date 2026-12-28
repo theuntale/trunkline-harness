@@ -19,6 +19,8 @@ The project's instruction file carries the short rules; this is the detail. Wher
 6. Deliver only when the gate passed on this exact tree; a hook should refuse otherwise, never bypass it. A risk change after the first release goes through a pull request ([Delivery](https://github.com/theuntale/trunkline-harness/blob/main/docs/02-workflow.md#delivery)).
 7. Red CI from your push: fix once or revert all your commits of this try (newest first, one push), in the same session.
 
+Where `main` takes only pull requests, every change goes through one and a person merges it: never push to `main`, never approve your own work.
+
 Never force-push, never move a release tag. Delete a merged branch; leave no pushed branch behind except the branch of an open pull request.
 
 ## Commits

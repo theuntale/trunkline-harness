@@ -1,6 +1,6 @@
 # 04 Task factory
 
-A factory is a pipeline where agents take tasks from a queue and deliver verified changes to `main` without a person approving each step. The person is on the loop, not in it. It is "dark" for code (deterministic gates instead of human review) with three human touchpoints: goals, owner decisions, the morning review.
+A factory is a pipeline where agents take tasks from a queue and deliver verified changes to `main` without a person approving each step. The person is on the loop, not in it. A team that keeps human review uses [pull requests](13-enterprise-profile.md) instead. It is "dark" for code (deterministic gates instead of human review) with three human touchpoints: goals, owner decisions, the morning review.
 
 Not a factory: media production, publishing and anything the owner must confirm per item. A project marks that with `lane: content`; the dispatcher never takes such rows.
 
@@ -97,7 +97,7 @@ Being an ancestor of a green commit is not enough: a reverted commit stays an an
 
 ### Claim lock
 
-The `in-progress` status is the first commit on `main`. Because the push is the lock, two dispatchers cannot start the same task and no database is needed. `wip: N` caps claimed rows at once (default 1: trunk), `cap: N` caps claims per UTC day (default 4).
+The `in-progress` status is the first commit on `main`. Because the push is the lock, two dispatchers cannot start the same task and no database is needed. Where `main` takes only pull requests, the same lock can live on a [claims branch](factory-protected-main.md). `wip: N` caps claimed rows at once (default 1: trunk), `cap: N` caps claims per UTC day (default 4).
 
 ### Commits that skip CI
 

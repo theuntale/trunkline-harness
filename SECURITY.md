@@ -4,7 +4,7 @@ This repository holds documents and agent skills as text. It ships no executable
 
 ## Report it
 
-Private vulnerability reporting is not switched on for this repository. Open an issue that asks for a private channel and gives no details. Do not put the problem itself in a public issue.
+If the **Security** tab of this repository shows **Report a vulnerability**, use it: that is GitHub private vulnerability reporting. If the button is not there, private reporting is not switched on: open an issue that asks for a private channel and gives no details. Either way, do not put the problem itself in a public issue.
 
 Say which file and line, what can go wrong, and which version (tag).
 

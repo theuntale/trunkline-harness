@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+- Use in a business: new [document 13](docs/13-enterprise-profile.md): pull requests with human approval, first week, what paid plans add, data and the model provider, stop and restore. A design to pilot; it has not been run with a team.
+- Protected `main`: an option that keeps task claims on a separate branch ([specification](docs/factory-protected-main.md), F11). Tried against a local Git server only.
+- `dev-factory`, `engineering-standard`, `handoff` and documents 02 and 04 now say what changes where `main` takes only pull requests.
+- README "Who it fits" and article 05, with its picture, separate what is proven, what is designed for and what fits poorly.
+- `SECURITY.md`: use GitHub private vulnerability reporting where the button is there, else ask for a private channel.
+
 ## 1.2.1
 
 - README: a section for reviewing the repository: how it works, reading order, claims and how to check them, what reviewers look for, deliberate choices, known limits.

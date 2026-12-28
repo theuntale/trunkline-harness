@@ -12,16 +12,21 @@ One person, or a very small team, with several projects, where agents write most
 
 The reason is simple. One person cannot read every change from five projects, so the checks have to do the reading. Agents are cheap, but two agents editing the same thing is expensive, so tasks get claimed. And with no team to remember the rules, the rules have to be enforced by machines.
 
+## Teams and companies
+
+Where a named person must review every change, do not use the solo way of saving straight to the shared version. Agents propose changes as pull requests and a person approves them. The checks, the task list, the limits and the cost numbers stay useful. We have not run this with a team, so treat it as a pilot, not as a proven method. The full plan is [Using the harness in a business](../13-enterprise-profile.md).
+
+One catch: the task list marks a task as taken by saving straight to the shared version. A protected version refuses that, so keep those marks on a [separate branch](../factory-protected-main.md), or start without the task list.
+
 ## Who it does not fit
 
-- **Large teams where a named person must review every change.** This setup replaces per-change approval with automatic checks. If your company requires a reviewer, you will be fighting it.
-- **Strict compliance.** Direct saves to the shared version, automatic merges and automatic undos are things an auditor may refuse.
-- **One small project.** The effort does not pay back. A good check command and a short instructions file give most of the value.
-- **Setups not built on Claude Code and GitHub Actions.** The ideas carry over (checks instead of reminders, one task per session, never wait). The details do not.
+- **One small project.** A good check command and a short instructions file give most of the value.
+- **Rules that need certified tooling or a supplier with a support contract.** This is one person's free project, without warranty.
+- **Setups not built on Claude Code and GitHub Actions.** The ideas carry over. The details do not.
 
 Honest limits: it makes wrong work cheap to catch and cheap to undo, and does not make it right. It is not a sandbox. Parts of it do not load in cloud sessions that touch many projects, so the server-side check carries more weight there. And the numbers in the public documents come from one person's projects over a few weeks. They show a method, not a promise.
 
-![Left: it fits one person or a very small team with three or more repositories where agents write most of the code. It does not fit big teams with mandatory review, strict compliance, or one small repository. Right: eleven build steps in a row; steps 1 to 4 are most of the safety value, so you may stop there.](img/06-fit-and-first-steps.svg)
+![Left: it fits one person or a very small team with three or more repositories where agents write most of the code. It does not fit one small repository, rules that need certified tooling, or work without Git and CI. Right: eleven build steps in a row; steps 1 to 4 are most of the safety value, so you may stop there.](img/06-fit-and-first-steps.svg)
 
 ## The smallest useful version
 
@@ -48,9 +53,9 @@ Both are personal projects, best effort.
 
 ## A short guide
 
-- Solo or two people, three or more projects, agents write most code: build steps 1 to 4 this week.
-- One project: write a good check command and short instructions, and stop.
-- A team with mandatory review or compliance: take the parts that do not touch approval (one task per session, no waiting, cost tracking, skills).
+- Solo or two people, several projects, agents write most code: build steps 1 to 4 this week.
+- One project: a check command and short instructions, then stop.
+- A company team: one repository, one week, pull requests with human review. Then decide.
 - You already have a harness: have it reviewed before adding more.
 
 <sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>

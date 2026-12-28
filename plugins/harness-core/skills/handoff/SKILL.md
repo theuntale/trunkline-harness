@@ -13,7 +13,7 @@ The next session has none of your context and may run on another machine. Write 
 ## Steps
 1. Save the work first: commit and push, or say exactly what is not saved. Uncommitted work in a temporary machine is lost.
 2. Write one file per task in the project's handoff folder, `handoffs/<task ID>.md` (a short topic name if there is no ID), replacing only that task's previous file, so parallel sessions do not overwrite each other. Never a temporary directory.
-3. Commit the file and push it through the gate, like any change: to the branch of the open pull request if there is one, else to the default branch. Leave the task ID out of the commit scope, so a close job does not count it as delivered work. A file that is only in the working tree is lost with a temporary machine. If the push is refused, put the whole handoff in your reply.
+3. Commit the file and push it through the gate, like any change: to the branch of the open pull request if there is one, else to the default branch (where that branch takes only pull requests, to your task branch). Leave the task ID out of the commit scope, so a close job does not count it as delivered work. A file that is only in the working tree is lost with a temporary machine. If the push is refused, put the whole handoff in your reply.
 4. Put the path and the branch in your reply. Facts that outlive the task go to project memory or a doc as well.
 
 ## Content (about 60 lines, link instead of copying)

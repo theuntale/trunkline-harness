@@ -18,8 +18,13 @@ Agents are fast and forgetful. The harness replaces memory and discipline with m
 
 ## Who it fits
 
-Good fit: one person (or a very small team) with several repositories, agents doing most of the implementation, trunk-based work, CI you control, cost sensitivity.
-Poor fit: large teams that need human code review on every change, strict compliance regimes, a single small repository (the overhead does not pay), anything not built around Claude Code and GitHub Actions unless you adapt it (the ideas carry over; the hook and workflow details do not).
+**Proven here:** one person with several repositories, agents doing most of the implementation, trunk-based work, CI you control.
+
+**Designed for, not yet run by us:** a company team that keeps human review. Agents work on branches and open pull requests, a person approves. Start with [13 Using the harness in a business](docs/13-enterprise-profile.md).
+
+**Poor fit:** a single small repository (the overhead does not pay); a regime that needs certified tooling or a vendor with a support contract; work not built around Git and CI. Hooks and workflow details are written for Claude Code and GitHub Actions.
+
+The harness is free under Apache-2.0, commercial use included, without warranty. The coding agent and some code-host controls are paid.
 
 ## What moved
 
@@ -32,7 +37,7 @@ A specification of a harness plus eight agent skills, all text. The harness code
 
 ### How it works
 1. The owner puts tasks in a [backlog table](docs/backlog-format.md); a dispatcher (a scheduled routine, off by default) or a person starts one fresh session per task.
-2. The session claims the row with a push to `main`, so a second session is refused. It writes tests first, then code.
+2. The session claims the row with a push to `main` (to a [claims branch](docs/factory-protected-main.md) where `main` takes only pull requests), so a second session is refused. It writes tests first, then code.
 3. A **gate** (one check command) must print `OK` before a push. A risky change after the first release goes through a pull request.
 4. The session asks for the CI verdict once, never polls. Red on `main`: one fix, then revert the whole try. A red pull request is not merged.
 5. A green `main` closes the row. A repeated mistake becomes a test, a rule or a skill through a retro that a session or the owner runs; nothing does this by itself.
@@ -48,6 +53,7 @@ A specification of a harness plus eight agent skills, all text. The harness code
 | No push without a passing check | [03](docs/03-gate-and-hooks.md) | G01-G07 |
 | One task has one owner, and delivered work is not handed out again | [04](docs/04-task-factory.md#claim-lock) | F01, F02, F08, F09 |
 | Reverted or partial work is not marked done | [04](docs/04-task-factory.md#close) | F03, F04, F10, R01 |
+| The task lock works where `main` refuses direct pushes (local test server only) | [protected `main`](docs/factory-protected-main.md) | F11 |
 | A missing or narrowed CI run is not success | [04](docs/04-task-factory.md#ci-verdict), [05](docs/05-ci-standard.md) | C01-C07 |
 | A session is cut off at a model-call limit | [06](docs/06-token-economy.md) | S02 |
 | Results over one month | [11](docs/11-metrics.md#what-moved-day-by-day) | definitions given; raw data is private |
@@ -56,6 +62,7 @@ A specification of a harness plus eight agent skills, all text. The harness code
 | Question | Where, or why not |
 |---|---|
 | Who it is for, and not | [Who it fits](#who-it-fits), [article 05](docs/articles/05-who-it-is-for.md) |
+| Use by a company team | [13](docs/13-enterprise-profile.md): pull requests with human approval, what paid plans add, data and licence questions. A design to pilot, not run with a team |
 | Architecture | the picture above, [01](docs/01-overview.md) |
 | Quick start and requirements | [Try it on an existing repository](#try-it-on-an-existing-repository), [09](docs/09-adopting-with-an-agent.md) |
 | Compatibility | Claude Code and GitHub Actions. No matrix of tested versions is kept; a platform fact that depends on a version says so ([03](docs/03-gate-and-hooks.md)) |
@@ -71,7 +78,7 @@ A specification of a harness plus eight agent skills, all text. The harness code
 
 ### Deliberate choices
 - No scripts, hooks or CI here: a stranger's hooks run with your rights. Your agent writes them and you read them ([10](docs/10-security-model.md)).
-- For one person or a very small team, trunk-based, without human review of each change. Independent acceptance is advised for sensitive changes.
+- For one person or a very small team, trunk-based, without human review of each change. Independent acceptance is advised for sensitive changes. A team that keeps review takes the [pull request way](docs/13-enterprise-profile.md), which we have not run.
 - Written for Claude Code and GitHub Actions. Automatic revert, landing and the dispatcher are optional.
 
 ### Known limits
@@ -80,6 +87,7 @@ A specification of a harness plus eight agent skills, all text. The harness code
 - Direct pushes are not reverted automatically. The revert path has little record: [article 01](docs/articles/01-agents-ran-my-pipeline.md) counted no reverts in its period, and the effect of automatic revert is not measured.
 - The numbers compare before and after while volume grew; some got worse, and cost per task is not shown ([11](docs/11-metrics.md)).
 - No evaluation results are published for the skills.
+- The business way has not been run with a team, and the claims branch has not been tried on a hosted repository with required reviews.
 
 ## Map
 
@@ -98,6 +106,8 @@ A specification of a harness plus eight agent skills, all text. The harness code
 | [10 Security model](docs/10-security-model.md) | threats, what the harness guards, what it cannot |
 | [11 Metrics](docs/11-metrics.md) | KPIs, rework, digest, dashboard |
 | [12 Conformance](docs/12-conformance.md) | what a working harness must do, how to test it, what to look at from outside |
+| [13 Using the harness in a business](docs/13-enterprise-profile.md) | team adoption with human review: first week, paid controls, data, stop and restore |
+| [Task factory on a protected `main`](docs/factory-protected-main.md) | claims on a separate branch: behaviour and acceptance tests |
 | [Article: three weeks of agents running a pipeline](docs/articles/01-agents-ran-my-pipeline.md) | the numbers behind the harness, with the period and the method of each |
 | [Article: what an agent harness is, in plain words](docs/articles/02-the-shape-of-an-agent-harness.md) | the parts of a harness, told as a restaurant kitchen |
 | [Article: one change, start to finish](docs/articles/03-life-of-one-change.md) | the route of one task, and what each step prevents |
@@ -164,7 +174,7 @@ Apache-2.0, see `LICENSE` and `NOTICE`.
 
 ## Pictures
 
-The animated pictures in [docs/articles/img](docs/articles/img) are SVG files with CSS animation only: no scripts, no external references. They were made with AI and, except `05-shift-limit.svg`, carry an embedded Content Credentials (C2PA) block that says so. It is left in on purpose and is not hidden. The fifth picture was edited by hand afterwards, so its block no longer matched the file and was removed.
+The animated pictures in [docs/articles/img](docs/articles/img) are SVG files with CSS animation only: no scripts, no external references. They were made with AI and, except `05-shift-limit.svg` and `06-fit-and-first-steps.svg`, carry an embedded Content Credentials (C2PA) block that says so. It is left in on purpose and is not hidden. Those two were edited by hand afterwards, so their blocks no longer matched the files and were removed.
 
 The overview picture `00-architecture.gif` is a GIF made with AI and, like the others, carries an embedded Content Credentials (C2PA) block that says so.
 

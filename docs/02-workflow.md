@@ -25,6 +25,8 @@ The order is always: tests, code, risk test, changelog, commit, rebase, gate, de
 
 A pull request whose checks are red is not merged, and nobody is waiting on it. Recommendation: the digest lists red `automerge` pull requests, and the row is released so that a new session fixes the same branch. A merged change that turns `main` red belongs to the alert ([red main](#red-main)): where automatic revert is off, the owner or coordinator assigns it.
 
+Where `main` takes only pull requests (a [team with human review](13-enterprise-profile.md)), every change takes a branch and a pull request, a person approves it, `automerge` is not used, and the claim goes to a [claims branch](factory-protected-main.md).
+
 "Released" means a release tag `v*` exists. Ours warns at a direct push of a risk change after that; the route itself is a rule the agent follows.
 
 ## Commits

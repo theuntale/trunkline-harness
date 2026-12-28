@@ -21,6 +21,8 @@ A backlog table with the columns ID, Task, Depends, Tag and Status (Priority, an
 | publishing releases outside the project | one fix forward, or a revert of the whole try |
 
 ## Work one task
+Where `main` takes only pull requests (claims on a separate branch), never push to `main`: claim as usual, work on a branch, open a pull request with the task ID in the title, leave approval and merge to a person. The row closes after the merge and green CI. Steps 5 to 7 below then apply to the pull request.
+
 1. Claim the row before any work. A claim is a pushed status change, so a second session sees it and gets refused. Refused, or a dependency not done: stop and report, change nothing.
 2. Bring the branch up to date. Read the row and only the documents it names. Looks bigger than about two days: stop and propose a split.
 3. Take the acceptance criteria from the Acceptance or Details cell, or from the task file; if there is nothing a test or command can check, set the row `blocked (no acceptance)` and stop. Write the tests from them first and see them fail. Then the smallest change that passes. A risk change (the list `engineering-standard` points to) gets a test that pins the risk. For authentication, authorisation, migrations, infrastructure as code, CI and secrets, it is recommended to ask for acceptance by someone who did not write the change; if nobody can give it in this run, say in the report that it was not independently accepted.

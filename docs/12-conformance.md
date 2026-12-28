@@ -28,6 +28,7 @@ One table of what a working harness must do. **How to test** changes things: use
 | F08 | Dead session holds a claim | released after the time limit, if nothing was delivered | set the limit low, claim, stop the session | age of `in-progress` rows | run |
 | F09 | Claim expires after work was delivered | row kept and listed | push a task commit (or open a pull request naming the row), let the claim expire, run stale release | the stale-release code reads `main` and open pull requests | run |
 | F10 | Partial work pushed, CI finishes before the pause | cannot happen: the row is paused before the push, and stays open | pause, push the slice, let CI go green, `close` | the handoff and dispatcher texts give the order | advice (the order; a paused row is not closed) |
+| F11 | `main` refuses direct pushes | the claim lands on a claims branch, `main` is untouched, the second session gets `TAKEN` | a local bare repository whose server hook refuses `main`; claim from two clones | an orphan branch with one file per task | run (against a local server only; not on a hosted repository with required reviews) |
 
 ## CI verdict and landing
 
