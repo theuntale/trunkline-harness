@@ -10,7 +10,7 @@ Reviewing it, as a person or an AI? [Start here](#reviewing-this-repository).
 
 ## The idea in one paragraph
 
-Agents are fast and forgetful. The harness replaces memory and discipline with mechanisms: a **gate** that must pass before every push, a **backlog** that agents claim from one task at a time, **CI verdicts** that agents react to instead of waiting for, **budgets** that stop runaway sessions, **skills** that carry know-how into every project, and **metrics** that show whether any of it works. The human sets goals, answers the questions no tool can check, and reads a short morning digest.
+Agents are fast and forgetful. The harness replaces memory and discipline with mechanisms: a **gate** that must pass before every push to `main`, a **backlog** that agents claim from one task at a time, **CI verdicts** that agents react to instead of waiting for, **budgets** that stop runaway sessions, **skills** that carry know-how into every project, and **metrics** that show whether any of it works. The human sets goals, answers the questions no tool can check, and reads a short morning digest.
 
 ![How the harness works: the owner sets goals; tasks wait in a backlog; a dispatcher starts a fresh agent session for each one; the session claims the task, writes tests then code, passes the gate and pushes to main, or opens a pull request for a risky change; CI runs; on green the pull request merges itself and the backlog row is closed once main is green; on red a pull request is not merged, and a push gets one fix, then a revert; a red CI becomes a better test, rule or skill.](docs/articles/img/00-architecture.gif)
 
@@ -43,24 +43,26 @@ A specification of a harness plus eight agent skills, all text. The harness code
 5. A green `main` closes the row. A repeated mistake becomes a test, a rule or a skill through a retro that a session or the owner runs; nothing does this by itself.
 
 ### Reading order
-[01](docs/01-overview.md) parts and roles, [02](docs/02-workflow.md) one change, [04](docs/04-task-factory.md) queue and verdicts, [03](docs/03-gate-and-hooks.md) gate and hooks, [12](docs/12-conformance.md) what must hold, [10](docs/10-security-model.md) threats. A worked example: [one change, start to finish](docs/articles/03-life-of-one-change.md).
+[01](docs/01-overview.md) parts and roles, [02](docs/02-workflow.md) one change, [04](docs/04-task-factory.md) queue and verdicts, [03](docs/03-gate-and-hooks.md) gate and hooks, [14](docs/14-delegation.md) what the agent may do, [12](docs/12-conformance.md) what must hold, [10](docs/10-security-model.md) threats. A worked example: [one change, start to finish](docs/articles/03-life-of-one-change.md).
 
 ### Claims and how to check them
 [12](docs/12-conformance.md) marks each scenario `run`, `run: warns` or `advice` as the author's own statement about a private implementation. [10](docs/10-security-model.md) grades controls: prose, warns, detects, blocks, recovers.
 
 | Claim | Specified in | Check |
 |---|---|---|
-| No push without a passing check | [03](docs/03-gate-and-hooks.md) | G01-G07 |
-| One task has one owner, and delivered work is not handed out again | [04](docs/04-task-factory.md#claim-lock) | F01, F02, F08, F09 |
-| Reverted or partial work is not marked done | [04](docs/04-task-factory.md#close) | F03, F04, F10, R01 |
+| No push to `main` without a passing check (where the hook loads) | [03](docs/03-gate-and-hooks.md) | G01, G03, G04, G06 (G02 only warns; G05, G07 are advice) |
+| One task has one owner, and delivered work is not handed out again | [04](docs/04-task-factory.md#claim-lock) | F01, F08, F09 (F02 only warns) |
+| Work reverted by `git revert`, or a paused row, is not marked done | [04](docs/04-task-factory.md#close) | F03, F04 (F10, R01 are advice) |
 | The task lock works where `main` refuses direct pushes (local test server only) | [protected `main`](docs/factory-protected-main.md) | F11 |
-| A missing or narrowed CI run is not success | [04](docs/04-task-factory.md#ci-verdict), [05](docs/05-ci-standard.md) | C01-C07 |
-| A session is cut off at a model-call limit | [06](docs/06-token-economy.md) | S02 |
+| No CI run found is pending, not success (a single missing workflow only warns) | [04](docs/04-task-factory.md#ci-verdict), [05](docs/05-ci-standard.md) | C01-C07 |
+| A session is cut off at a model-call limit (where the hook loads) | [06](docs/06-token-economy.md) | S02 |
 | Results over one month | [11](docs/11-metrics.md#what-moved-day-by-day) | definitions given; raw data is private |
 
 ### What reviewers look for
 | Question | Where, or why not |
 |---|---|
+| Why copies, a file backlog, no waiting, self-merging | [15](docs/15-why-different.md) |
+| What may the agent do, and what after a leaked key or damage | [14](docs/14-delegation.md): one table with the strength of each control, stop list, bad days |
 | Who it is for, and not | [Who it fits](#who-it-fits), [article 05](docs/articles/05-who-it-is-for.md) |
 | Use by a company team | [13](docs/13-enterprise-profile.md): pull requests with human approval, what paid plans add, data and licence questions. A design to pilot, not run with a team |
 | Architecture | the picture above, [01](docs/01-overview.md) |
@@ -69,7 +71,7 @@ A specification of a harness plus eight agent skills, all text. The harness code
 | Security and data access | [10](docs/10-security-model.md); what the usage log records: [07](docs/07-skills-system.md#usage-tracking) |
 | Tests and evidence | [12](docs/12-conformance.md); nothing here can be run |
 | Measured results | [11](docs/11-metrics.md#what-moved-day-by-day) |
-| Failure and recovery | [red main](docs/02-workflow.md#red-main), [retry limit](docs/04-task-factory.md#retry-limit), Undo under Try it |
+| Failure and recovery | [red main](docs/02-workflow.md#red-main), [retry limit](docs/04-task-factory.md#retry-limit), Undo under Try it, [bad days](docs/14-delegation.md#bad-days) |
 | Cost | [06](docs/06-token-economy.md), sampled spend in [article 01](docs/articles/01-agents-ran-my-pipeline.md). The text is free; the agent and some code-host controls are paid |
 | Versions, changelog, support | [Changelog](CHANGELOG.md); one maintainer, best effort |
 | Licence | Apache-2.0: [LICENSE](LICENSE), [NOTICE](NOTICE) |
@@ -82,8 +84,9 @@ A specification of a harness plus eight agent skills, all text. The harness code
 - Written for Claude Code and GitHub Actions. Automatic revert, landing and the dispatcher are optional.
 
 ### Known limits
-- Several protections only warn or are instructions: code brought in by a rebase (G02), stale worker (F02), risk change pushed directly (F05), skip-CI commit (F06), missing workflow (C07), whole-try revert (R01), agent weakening its own check (G07).
+- Several protections only warn or are instructions: code brought in by a rebase (G02), stale worker (F02), risk change pushed directly (F05), skip-CI commit (F06), missing workflow (C07), whole-try revert (R01), time limit for a hung check (G05), pause before a partial push (F10), agent weakening its own check (G07).
 - A local hook protects only sessions that load it; elsewhere the check is CI, after the push.
+- Deployment, data deletion, publishing, money and access are held by instructions only ([14](docs/14-delegation.md#the-table)). Keep the credentials away from the agent.
 - Direct pushes are not reverted automatically. The revert path has little record: [article 01](docs/articles/01-agents-ran-my-pipeline.md) counted no reverts in its period, and the effect of automatic revert is not measured.
 - The numbers compare before and after while volume grew; some got worse, and cost per task is not shown ([11](docs/11-metrics.md)).
 - No evaluation results are published for the skills.
@@ -107,6 +110,8 @@ A specification of a harness plus eight agent skills, all text. The harness code
 | [11 Metrics](docs/11-metrics.md) | KPIs, rework, digest, dashboard |
 | [12 Conformance](docs/12-conformance.md) | what a working harness must do, how to test it, what to look at from outside |
 | [13 Using the harness in a business](docs/13-enterprise-profile.md) | team adoption with human review: first week, paid controls, data, stop and restore |
+| [14 What the agent may do, and bad days](docs/14-delegation.md) | which actions are the agent's, what holds each, when it asks, leaked secret, damage, undo |
+| [15 Why we did it differently](docs/15-why-different.md) | the unusual choices: decision, reason, when to choose otherwise |
 | [Task factory on a protected `main`](docs/factory-protected-main.md) | claims on a separate branch: behaviour and acceptance tests |
 | [Article: three weeks of agents running a pipeline](docs/articles/01-agents-ran-my-pipeline.md) | the numbers behind the harness, with the period and the method of each |
 | [Article: what an agent harness is, in plain words](docs/articles/02-the-shape-of-an-agent-harness.md) | the parts of a harness, told as a restaurant kitchen |
@@ -145,7 +150,7 @@ Related repositories: [scriptless-devops-skills](https://github.com/theuntale/sc
 
 Start read-only. Nothing below changes your repository until step 2. What a later revert does not remove is listed under **Undo**.
 
-**You need:** Git, a coding agent that supports project rules and hooks (written for Claude Code; adapt otherwise), and for the CI parts a GitHub repository with Actions and the `gh` CLI. Your agent writes any scripts, in a language you choose, and you read them before running.
+**You need:** Git, a coding agent that supports project rules and hooks (written for Claude Code; adapt otherwise), and for the CI parts a GitHub repository with Actions and the `gh` CLI. Your agent writes any scripts, in a language you choose, and you read them before running. First take [production credentials out of its reach](docs/14-delegation.md#keep-the-damage-out-of-reach).
 
 1. **Audit, read-only.** Give your agent [01 Overview](docs/01-overview.md), [03](docs/03-gate-and-hooks.md), [05](docs/05-ci-standard.md) and [11](docs/11-metrics.md), and ask: "Compare this repository with these documents. List what already exists (a check command, a push hook, CI verdicts, a backlog) and what is missing. Change nothing and write no files." You get a gap list and nothing else.
 2. **Rules block, on a branch.** Add the block from [templates/claude-block.md](templates/claude-block.md) to your `CLAUDE.md` on a new branch. It is text only; delete the lines about tools you have not built yet. Work one task with it before going further.
@@ -161,7 +166,7 @@ Start read-only. Nothing below changes your repository until step 2. What a late
 | routines scheduled on the agent platform | delete them on the platform |
 | self-hosted runners | stop the service on the machine and remove the runner in the repository or organisation settings |
 | repository settings (rules, Actions permissions, auto-merge) | set them back by hand; note the old values before you change them |
-| issues, labels, pull requests, branches and tags made by automation | close or delete them; a revert leaves them |
+| issues, labels, pull requests, branches and tags made by automation | close or delete them (release tags `v*` stay); a revert leaves them |
 | an installed plugin | `/plugin uninstall` in Claude Code |
 
 If a hook misbehaves, remove its entry from the settings file and the agent runs as before.

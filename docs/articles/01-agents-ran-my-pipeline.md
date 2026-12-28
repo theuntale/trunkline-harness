@@ -23,7 +23,7 @@ For about three weeks I ran five code repositories (a strategy game, a video-edi
 
 ## 1. Written rules get ignored. Automatic checks do not.
 
-My first rulebook was a long instructions file. Agents followed it about as well as people follow a company wiki. The fix was to turn each rule into a check that can fail. One `check` command runs the style checker, the tests, a rule that test coverage may only go up, and a few more tests. A hook (a small automatic step) refuses to push code unless that command printed `OK`. If a rule cannot be checked, I stopped calling it a rule.
+My first rulebook was a long instructions file. Agents followed it about as well as people follow a company wiki. The fix was to turn each rule into a check that can fail. One `check` command runs the style checker, the tests, a rule that test coverage may only go up, and a few more tests. A hook (a small automatic step) refuses to push code unless that command printed `OK`. A rule that no tool can check stays as text, and is listed as such.
 
 - 1,042 of 1,205 decided commits on main were green at first try (86.5%), 5 to 23 December, five repositories. A further 377 commits are undecided (a check was cancelled, mostly by a newer push) and are not counted. An earlier version of this article said "490 of 505 pushes (97%)": that was counted per run, not per commit, on a sample of the last 1 to 8 days.
 - 971 of 1,008 pull-request runs passed (96%). 25 of the 37 failures came from one repository.
@@ -35,7 +35,7 @@ My first rulebook was a long instructions file. Agents followed it about as well
 Agents are cheap. Merge conflicts, where two people or agents change the same code differently, are not. So the setup is:
 - One task list row per task.
 - A claim command, so two agents cannot take the same row.
-- Everyone commits to main, with no long-lived side branches.
+- There are no long-lived side branches. A change reaches main by a direct push or by a short-lived pull request that merges itself; in the period measured here most changes went the pull request way, risky or not.
 - No waiting for CI inside a session. An agent pushes, checks CI once, writes a short report and ends.
 
 Results:

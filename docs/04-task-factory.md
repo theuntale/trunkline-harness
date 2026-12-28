@@ -8,6 +8,15 @@ Not a factory: media production, publishing and anything the owner must confirm 
 
 A table in the repo, one format everywhere: [BF-v1](backlog-format.md). Row order is queue order; an optional `Priority` column overrides it. `docs/tasks/<ID>.md` holds details. Done rows move to an archive file; an ID lives in exactly one file. Fragments (`changelog.d/`) keep changelog edits out of the contended backlog file; a `close` and `tidy` step folds them in with the sha.
 
+### Why a file, not GitHub Issues
+
+- An agent reads every task from its checkout, with no API call and no token.
+- The task, the code and the check live in one Git history, and `close` links them by script.
+- The claim is a push, so the second taker is refused. Adding an assignee to an issue does not refuse a second one.
+- In a public repository anyone can open an issue; the file changes only through someone with write access.
+
+The price: every task shares one file, so edits conflict (hence `sync`, fragments and the merge of rows by ID below), and claims add bookkeeping commits to the history. Issues are the better home when a team of people needs discussion, notifications and assignment. Here they stay an entrance: an issue with the owner's label becomes a row ([intake](#intake)). A company with its own tracker: [13](13-enterprise-profile.md#your-tracker-stays-the-source-of-truth).
+
 ### Task classes (Tag column)
 
 | Tag | Meaning | Model |

@@ -2,7 +2,7 @@
 
 ## Principles
 
-1. **Mechanisms over memory.** A rule that matters is enforced by a script, a hook, a test or CI. A rule that only lives in a prompt gets forgotten. Prose rules exist only where no tool can check them, and the rules registry marks them as such.
+1. **Mechanisms over memory.** A rule that matters should be enforced by a script, a hook, a test or CI, because a rule that only lives in a prompt gets forgotten. Prose rules are for what no tool can check or has not been built to check, and the rules registry marks them as such. Some serious ones are still prose ([14](14-delegation.md#the-table)).
 2. **Deterministic first, model second.** Checks, linting, searching, formatting and bookkeeping are scripts. The model reads their short result (`OK`, or the last 60 lines).
 3. **One task, one thread.** Context is the main cost and the main source of drift. A new task is a new session with a short brief.
 4. **Trunk-based.** Agents push small commits to `main` after a green gate. Branches and PRs exist for risky changes after the first release. Where a project switches it on, a squash-merged PR that turned `main` red is re-run once and then reverted automatically; direct pushes are not reverted automatically and stay with their author. This is optional and its effect is not yet measured ([02](02-workflow.md), [04](04-task-factory.md)).

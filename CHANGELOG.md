@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.0
+
+- New [document 14](docs/14-delegation.md): what the agent may do alone, with a check, or not at all; how strong each control really is; when it must stop, and how it asks; a refused step, a leaked secret, damage outside the repository, undoing what Git does not undo, a text that tries to instruct the agent; new automation starts in observe.
+- The rules block, `dev-factory` and `engineering-standard`: ask before a step that cannot be undone, gives more access or leaves the project; a refusal by a guard is never worked around.
+- Documents 02, 03, 09, 10, 12 (D01-D04), 13 and the README link to it.
+- Document 04 says why the backlog is a file and not GitHub Issues, and when issues are the better choice.
+- New [document 15](docs/15-why-different.md): the choices where this harness does not do the usual thing, each with its reason and when to choose otherwise.
+- Document 07: the measured reasons for copies of skills instead of a plugin.
+- Document 11: a short section on agent traces: what is collected, how it relates to the metrics, and what is not covered.
+- Fixed: the "stuck" signal figures (03, 11, article 04) said a person had checked the signals. A model labelled them, on the logs the counting was tuned on.
+- Document 13: a company keeps its own tracker as the only queue; what Jira, Azure DevOps and GitHub Issues give for a claim. A recommendation, not built.
+- Deployment, data deletion, publishing, money and access are still held by instructions only. The optional guard for such commands is a prompt and a recommendation; we have not built it.
+
 ## 1.3.0
 
 - Use in a business: new [document 13](docs/13-enterprise-profile.md): pull requests with human approval, first week, what paid plans add, data and the model provider, stop and restore. A design to pilot; it has not been run with a team.

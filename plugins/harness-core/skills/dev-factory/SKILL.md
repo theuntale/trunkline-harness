@@ -34,10 +34,13 @@ Where `main` takes only pull requests (claims on a separate branch), never push 
 
 A finished session is not a finished task. The session may end with a pending verdict; the row stays open until CI of the commit is green. The project's close job marks it then; without such a job, the session that collects the verdict does. A commit that was reverted, or a row that was paused, is not closed by a green CI.
 
+## Ask, do not do
+A step that cannot be undone or destroys data, gives more access or removes a protection, leaves the project (publish, send, pay, production), or would be a guess: set the row `blocked (<reason>)` and ask once, with the action, the target, the options, your recommendation and how to undo it. A yes covers only what was named. A refusal by a hook or permission rule is reported, never reached another way.
+
 ## Stop when
 - the row is closed with a green verdict on the pushed commit;
 - the verdict is still pending at the time limit: end with a note saying how to collect it;
-- the task needs an owner decision: apply the documented default as data marked "proposed" if there is one, else set the row `blocked (<reason>)` and add an owner row;
+- the task needs an owner decision: set the row `blocked (<reason>)` and add an owner row (only a design question with a documented default goes on, as data marked "proposed"; never money, publishing or anything irreversible);
 - the session budget says to hand off: pause the row with what remains, then push the passing slice (in the other order a green CI can close the row; these pushes follow your own pause), write and push the task's handoff file, end.
 
 ## Dispatch

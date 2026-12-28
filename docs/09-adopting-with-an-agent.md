@@ -4,6 +4,8 @@ There is no installer and no code to download. The process skills can be install
 
 ## Build order (each step is useful alone)
 
+Before step 1, take production credentials and delete rights out of the agent's environment ([14](14-delegation.md#keep-the-damage-out-of-reach)).
+
 | Step | Build | Done when |
 |---|---|---|
 | 1 | Managed block in `CLAUDE.md` ([template](../templates/claude-block.md)) | the agent follows trunk flow and commit format |
@@ -27,6 +29,8 @@ Replace the bracketed parts. One prompt per session, review the diff, run its te
 **Gate.** "Read docs/03-gate-and-hooks.md. Write `gate.py` in Python 3 standard library only, for a repo whose check command is `[cmd]`. Implement `check`, `hook` and the stamp. Output contract: `OK` or failing step plus the last 60 lines. Follow the defaults table for the hook. Write tests first, including: a failed check leaves no stamp, a dirty working tree (a modified or untracked file) fails the check and leaves no stamp, a forced push is denied, a commit reworded to a bad subject after the check is refused, `check; push` with a failing check is refused, the gate run after the commit stamps the tree that is pushed, a push without a stamp is refused, and with no interpreter or no script available `git push` is refused (exit code 2) while `ls` and `git commit` still run. Then break the guard once on purpose (make it allow everything) and confirm that tests fail. No network access other than the red-main lookup, no file writes outside the repo and a stamp file, no `eval`, no shell strings built from input."
 
 **Deny list (step 3).** "Read docs/03-gate-and-hooks.md, sections 'Push hook rules', 'Defaults the hook needs' and 'Settings written by sync'. Add deny rules to the project's agent settings for force pushes, tag moves and deletes and the secret files, and extend the hook's tests to them. Keep every key already in the settings file. Show the diff; change nothing outside the repo."
+
+**Guard for destructive and outward commands (optional, after step 3).** "Read docs/14-delegation.md. List the commands in this repository and its CI that delete data or infrastructure, deploy, publish or send something (for example `terraform destroy`, `kubectl delete`, `DROP`, `gh repo delete`, publish commands). Show me the list, then add `ask` or `deny` rules for them to the project's agent settings, keeping every key already there. Try each rule once with a harmless call, in an interactive and in an unattended session, and report what really happened and what still gets through. Change nothing outside the repo."
 
 **CI verdict and checker (step 4).** "Read docs/05-ci-standard.md and the `ci` row of docs/04-task-factory.md. Write `ci [sha] [--wait]` (exit 0 success, 1 failure with the failing lines, 2 pending, cancelled, none or blocked; GitHub only through the `gh` CLI) and a checker for rules W1-W16 that prints `OK` or one line per finding. Tests use recorded API responses and sample workflow files, one passing and one failing per rule."
 

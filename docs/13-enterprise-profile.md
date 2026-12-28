@@ -24,10 +24,26 @@ In the business way the agent never pushes to `main` and never approves or merge
 
 **The task factory and a protected `main`.** By default the factory pushes its claims to `main`. Where `main` requires pull requests, keep them on a separate branch instead: see [the specification](factory-protected-main.md). Task work then lands by pull request, and a task closes only after the merge with green CI.
 
+## Your tracker stays the source of truth
+
+**A recommendation. We have not built or tested it.** In a company the tasks usually live in Jira, GitHub Issues or Azure DevOps, with its permissions, audit, reports and people who never open the repository. Keep them there. Do not keep the [backlog file](04-task-factory.md#why-a-file-not-github-issues) as a second queue: two sources of truth drift apart.
+
+- The agent reads and takes a task through the tracker, with a service account that has the fewest rights that work: read the items, change status and assignee, comment.
+- The pull request names the task number; the tracker closes the item after the merge and green CI.
+- Something has to hand each task to one session only: the tracker, or a thin service in front of it that is the only writer. Check before you rely on it (`Checked: 2026-12`, official pages, not tried):
+
+| Tracker | What its documentation gives for a claim |
+|---|---|
+| Jira Cloud | of [simultaneous transitions](https://developer.atlassian.com/cloud/jira/platform/change-notice-update-in-simultaneous-transitions-issue-api) of one issue only one succeeds. Refusing a later one is up to your workflow: offer the transition from the open status only |
+| Azure DevOps | the [work item update](https://learn.microsoft.com/en-us/rest/api/azure/devops/wit/work-items/update) examples send a `test` of the revision number with the change. Confirm that a stale revision is refused |
+| GitHub Issues | [adding an assignee](https://docs.github.com/en/rest/issues/assignees) keeps the earlier ones, so it is not a claim. Use the [claims branch](factory-protected-main.md) or a single writer |
+
+Test it the same way as F01 in [12](12-conformance.md#factory): two sessions take one task, exactly one gets it.
+
 ## Week one (one repository, one small team)
 
-1. Agree what agents may touch and who reviews.
-2. Add the rules block ([templates/claude-block.md](../templates/claude-block.md)). Delete its lines about direct pushes and `automerge`, and add: "Work on a branch and open a pull request. Never push to `main`, never approve or merge your own work. A red `main` is fixed or reverted by pull request too."
+1. Agree what agents may touch and who reviews: fill in the [delegation table](14-delegation.md#the-table), and check that the agent's environment holds [no production credentials](14-delegation.md#keep-the-damage-out-of-reach).
+2. Add the rules block ([templates/claude-block.md](../templates/claude-block.md)). Delete its lines about direct pushes and `automerge`, and add: "Work on a branch and open a pull request. Never push to `main`, never approve or merge your own work. A red `main` is fixed or reverted by pull request too." Say that this also overrides the self-merging pull request steps of the `dev-factory` skill.
 3. Build the gate and the deny list: no force push, no secret files.
 4. Run the gate in CI on every pull request.
 5. Work real tasks on branches; a person reviews every pull request.
@@ -38,7 +54,7 @@ At the end of the week write down: changes merged, changes sent back and why, co
 
 | When | Add |
 |---|---|
-| Month one | task backlog, session budget and cost report, team skills, rule that a risky change carries a test |
+| Month one | task backlog, session budget and cost report, team skills, rule that a risky change carries a test; new guards and automation [start in observe](14-delegation.md#turning-new-automation-on) |
 | Second team | central skills repository, version channel per repository, one canary repository |
 | Several teams | rings of rollout with a stop rule, cost per team with an owner, exceptions with an end date |
 
@@ -98,8 +114,8 @@ Write these down before the pilot and rehearse the first two.
 
 1. **Stop all agents:** the dispatcher kill switch, scheduled workflows off, the app installation and tokens revoked. Check that no new commit or run appears.
 2. **Restore:** a mirror clone of every repository on storage you control. Check by cloning from it and running the gate.
-3. **Leaked secret:** rotate first. Name who may do it.
-4. **After an incident:** one page with cause, fix, and the rule or test that now catches it.
+3. **Leaked secret:** rotate first. Name who may do it. Steps: [14](14-delegation.md#a-secret-leaked).
+4. **After an incident:** one page with cause, fix, and the rule or test that now catches it. Damage by an agent: [14](14-delegation.md#the-agent-damaged-something-outside-the-repository).
 
 ## Out of scope
 

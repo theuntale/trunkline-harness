@@ -20,7 +20,16 @@ A project lists what it needs in `.claude/skills.txt`, one skill name per line. 
 
 ## Why copies and not a plugin install
 
-Cloud sessions see only what is committed in the repo. Copies in the project make the skill available in cloud threads, pinned to a known version, and let CI verify them. The cost is a sync step, which is automated.
+Our projects get their skills as copies committed to each repository, made by a sync script. We built the plugin route too, measured it and went back (December 2026).
+
+- **Tokens.** A session reads the name and description of every skill it has. A plugin enabled for the account brought its whole pack into every project; a copy brings only what the project lists. For one pack of 13 media skills, added up over four projects: about 4,400 tokens as a plugin, about 1,850 as copies. This is an estimate from text length (characters / 4), not from usage reports.
+- **Little work saved.** Over 14 days each project had 57 to 78 skill and sync pull requests. Moving the media and development skills to plugins would have removed at most one per project: the same pull request still carries the rules block, scripts and workflows, which a skills plugin does not.
+- **Cloud sessions.** Skills committed in the repository load there. We could not confirm that plugins declared in a repository's settings do; plugins enabled for the claude.ai account did (`Checked: 2026-12`, tried once).
+- **Version and checks.** Each project is at a commit of its own history, and CI can compare the copies with the source.
+
+The price is a sync script to write and keep, and a pull request per project for every change.
+
+**When a plugin is the better choice:** you want to try or share a few skills without building anything, most of your sessions need the whole pack, the pack is small, or skill-only updates are a large share of your sync traffic. That is why the process skills here are also published as a plugin. Do not install a skill both ways: it loads twice.
 
 ## Rules for skills
 

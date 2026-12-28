@@ -8,7 +8,7 @@ A harness takes time to build and attention to keep. This article says plainly w
 
 ## Who it fits
 
-One person, or a very small team, with several projects, where agents write most of the code, and where you control the test server and watch the cost.
+One person, or a very small team (a team has not been tried), with several projects, where agents write most of the code, and where you control the test server and watch the cost.
 
 The reason is simple. One person cannot read every change from five projects, so the checks have to do the reading. Agents are cheap, but two agents editing the same thing is expensive, so tasks get claimed. And with no team to remember the rules, the rules have to be enforced by machines.
 
@@ -24,7 +24,7 @@ One catch: the task list marks a task as taken by saving straight to the shared 
 - **Rules that need certified tooling or a supplier with a support contract.** This is one person's free project, without warranty.
 - **Setups not built on Claude Code and GitHub Actions.** The ideas carry over. The details do not.
 
-Honest limits: it makes wrong work cheap to catch and cheap to undo, and does not make it right. It is not a sandbox. Parts of it do not load in cloud sessions that touch many projects, so the server-side check carries more weight there. And the numbers in the public documents come from one person's projects over a few weeks. They show a method, not a promise.
+Honest limits: it makes wrong code cheap to catch and cheap to undo, and does not make it right. It is not a sandbox. Parts of it do not load in cloud sessions that touch many projects, so the server-side check carries more weight there. And the numbers in the public documents come from one person's projects over a few weeks. They show a method, not a promise.
 
 ![Left: it fits one person or a very small team with three or more repositories where agents write most of the code. It does not fit one small repository, rules that need certified tooling, or work without Git and CI. Right: eleven build steps in a row; steps 1 to 4 are most of the safety value, so you may stop there.](img/06-fit-and-first-steps.svg)
 

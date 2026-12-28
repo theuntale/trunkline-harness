@@ -33,7 +33,7 @@ The comparison is not perfect. A real cook remembers yesterday and an agent does
 
 ## The one rule behind it
 
-**If a rule matters, a machine enforces it.** A rule that only lives in an instructions file gets forgotten, just like a rule on a poster in the kitchen. So a rule becomes a check that can fail, a hook that can say no, or a test. A few rules cannot be checked by any tool. Those stay as text, but they are listed, with the reason, so you can see which ones depend on good will.
+**If a rule matters, let a machine enforce it.** A rule that only lives in an instructions file gets forgotten, just like a rule on a poster in the kitchen. So a rule becomes a check that can fail, a hook that can say no, or a test. A few rules cannot be checked by any tool. Those stay as text, but they are listed, with the reason, so you can see which ones depend on good will. Some of them are serious: in [our table](../14-delegation.md#the-table), deploying, deleting data, publishing, money and keys are still held by text.
 
 A second idea follows. **Let plain scripts do the boring work, and let the model read only a short answer.** Counting lines, searching, formatting: scripts. The model gets `OK`, or the last few lines of what broke. That keeps its working memory small and its attention on judgment.
 
@@ -43,7 +43,7 @@ You choose goals and order. You answer the questions that only a person should a
 
 ## What it does not do
 
-It does not make the agents right. It makes wrong work cheap to notice and cheap to undo. It is also not a lock-up: the agent runs with your permissions, so for code you do not trust, use real isolation.
+It does not make the agents right. It makes wrong code cheap to notice and cheap to undo. It is also not a lock-up: the agent runs with your permissions, so for code you do not trust, use real isolation.
 
 ## Where the details are
 

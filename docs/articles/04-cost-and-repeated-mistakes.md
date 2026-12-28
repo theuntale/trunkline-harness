@@ -19,7 +19,7 @@ An agent that loses its way can run for hours. So the harness counts steps. One 
 |---|---|
 | At 60 steps | a reminder: finish the current step, start nothing new |
 | At 100 steps | "hand over now" |
-| At 200 steps | most tools are switched off, only saving work is allowed |
+| At 200 steps | most tools are switched off, only saving work is allowed (where the hook loads) |
 
 ![A bar from 0 to 200 calls. At 60 calls the session gets a reminder to finish the step. At 100 it is told to hand off now. At 200 every tool except git and the notes file is locked.](img/05-shift-limit.svg)
 
@@ -41,7 +41,7 @@ One central place keeps the originals. Each project gets copies and never edits 
 
 A small log notes which skills were used and which failures keep happening, never what you typed or what the code says. A failure that shows up in three separate sessions deserves a new rule, a test or a line in a skill.
 
-There is also a "you seem stuck" warning for an agent that keeps failing in the same way. The author checked 61 of its warnings by hand and found that fewer than half were real (47 percent). So it stays a warning that never stops anything. The bar for making it stop work is written down: at least 90 percent right, over at least 30 checked cases.
+There is also a "you seem stuck" warning for an agent that keeps failing in the same way. A model read 61 of its warnings and judged them: of the 57 it could decide, fewer than half were real (47 percent). No person checked them, and they came from the same logs the counting was tuned on. So it stays a warning that never stops anything. The bar for making it stop work is written down: at least 90 percent right, over at least 30 checked cases.
 
 ## A few numbers, with their meaning
 

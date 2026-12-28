@@ -31,6 +31,21 @@ Daily for the owner: done tasks (sha, CI), reverts and blocked rows, owner queue
 
 A small web page on a machine you own reads: the factory status JSON of each repo, token daily files, usage events, rework, CI history snapshots (daily, because the platform keeps limited history), runner list, KPI history, hosted minutes. Rule: a metric appears only if it can be computed from files and the CI API; no manual entry. Telemetry from sessions can be added through the platform's OpenTelemetry export to a local collector.
 
+## Traces
+
+A trace is the timeline of one piece of work: a tree of timed steps (spans), each with a name, a parent, a duration and a status. Metrics say how much; a trace says where the time went and which step failed.
+
+**What we collect.** The claims about Claude Code are `Checked: 2026-12`, [monitoring](https://code.claude.com/docs/en/monitoring-usage).
+
+- Claude Code's OpenTelemetry traces, a beta feature, switched on per machine: one trace per user prompt turn, with spans for model requests and tool calls. Prompt text, tool input and tool output are redacted unless you turn them on; we do not.
+- Spans from our own long-running pipeline, a media tool: one per job, with its kind, state, requester and duration.
+
+A collector on our own machine receives both, is set to remove the email and account id attributes, writes files and exports nothing further. The dashboard keeps spans for 30 days and shows recent traces (as a timeline or a graph) and the slowest span types with errors and refusals.
+
+**How it connects to the metrics.** Weakly. Traces sit in the same local store as usage metrics, but are not joined to a task, commit or pull request: cost per task comes from token accounting, not from traces. Only the pipeline's job spans feed a view of jobs.
+
+**Not covered.** Sessions on machines that are not set up, including our cloud sessions; steps of CI jobs that send nothing; alerts on traces; judging whether an answer was good. A trace is not an audit record.
+
 ## Using the numbers
 
 Change a rule only with a measured reason (e.g. "fixed context grew to 45k, trim `CLAUDE.md`"); after the change, the savings ledger reports its effect. Two weeks of history are the minimum before drawing conclusions. Never set a metric as a target (it stops measuring), never read one number alone, never compare different projects with each other, and do not spend more on measuring than on improving.
@@ -70,12 +85,12 @@ Five private repositories run mostly by coding agents, December 2026. Repositori
 | Dec 22–23 | game A | The push check was slower than the rate of pushes, so most runs never finished | More runners and cancelling old runs were rejected: no verdict | A short check on push, heavy checks in batches | Before: of the last 40 runs, 12 green, 24 superseded, 3 red. After, a different measure from the daily data: commits without a verdict (a check cancelled) 110 of 249 (44.2%) on 12–21 Dec, 14 of 51 (27.5%) on 24–28 Dec. Cancellations have other causes too |
 | Dec 22–25 | all | Main stayed red while others kept pushing or fixed it in parallel | An alert that reports but does not stop anyone | Push refused while main is red, one owner per breakage, land only tested commits, revert automatically | 8 incidents in an early CI sample (last 1–8 days per repository), median 55 to 517 minutes per repository; recounted over 5–23 Dec: 63 episodes, median 40.2 minutes. Before the fix, 12–21 Dec: 21 episodes (2.1 a day), median 89.7 minutes, 5.9 repository-hours a day, 521 of 569 commits (91.6%) green at first try. After, 26–28 Dec: 3 episodes (1.2 a day), median 78.9 minutes, 5.6 hours a day, 262 of 266 (98.5%). More commits are green; red time shows no clear change, and 3 episodes are too few to judge |
 | Dec 25 | harness repo, then all | Our own new rules broke the skill sync and main | Adding a rule as a hard failure without trying it on the projects | Try every new rule on all projects first; text checks warn | Main red about 32 minutes, updates blocked about 3 hours. After: not measured |
-| Nov 22 – Dec 28 | content repo, harness repo, game A | Checks that looked green and checked nothing: a case check that could not fire, a sync step that exited 0 on a parse error, tests that were never collected | Fixing the one instance | A self-test of the check, a failing wrapper, a runner that collects plain test functions | In game A, 9 of 41 art test files (31 tests) never ran. The last fix is not yet green |
+| Nov 22 – Dec 28 | content repo, harness repo, game A | Checks that looked green and checked nothing: a case check that could not fire, a sync step that exited 0 on a parse error, tests that were never collected | Fixing the one instance | A self-test of the check, a failing wrapper, a runner that collects plain test functions | In game A, 9 of 41 art test files (31 tests) never ran. As of 28 December the last fix was not yet green |
 | Dec 13 – 28 | video tool, content repo | "Done" without the work: a task closed by a one-line list edit, a script reported but never committed | Closing on green CI | Check what the commit contains; close only on an explicit finish. A diff check at close is still to do | The real fix arrived 10 days after the task was closed |
 | Dec 2 – 18 | game A, video tool, content repo | Merge commits despite a written "no merge commits" rule | The written rule | Rebase only, plus a guard on main | 8, 14 and 11 merge commits in total. Latest: Dec 18, 5, 14 |
 | Dec 22 – 26 | video tool, game B | A busy test machine read as red CI | Longer timeouts; it came back | Tests wait for a condition, not for the clock | 4 of 6 failures in one day. After: 25 of 25 runs under CPU load for one test |
 | Dec 3 – 24 | all | The full suite ran on every push on shared machines | Skipping docs changes and limiting parallel jobs helped only partly | Quick checks per pull request, heavy ones once per batch, separate quick and heavy machines | 71 branch runs in 7 days in one repository. After: not measured |
-| Dec 25–27 | harness repo | A "you look stuck" detector was too noisy to block work | Higher thresholds dropped real signals | It only warns until it is 90% right on 30 or more checked cases | 47% right on 61 hand-checked signals |
+| Dec 25–27 | harness repo | A "you look stuck" detector was too noisy to block work | Higher thresholds dropped real signals | It only warns until it is 90% right on 30 or more checked cases | 47% right on 57 signals labelled by a model, on the logs it was tuned on |
 | Dec 23 | harness repo | Our rework metric was wrong | Counting any later fix to the same file | Require the same task or the same lines | 62% became 24% (278 of 1,154 commits). A measurement fix, not an improvement |
 
 ### Built, then dropped
@@ -83,7 +98,7 @@ Five private repositories run mostly by coding agents, December 2026. Repositori
 - **AI review of pull requests**: removed by owner decision after repeated repairs.
 - **Dependency bot pull requests**: turned off as noise.
 - **Skills as marketplace plugins**: built and removed the same day; estimated skill descriptions cost about 4,400 tokens against 1,850 for copies.
-- **A stronger advisor model**: $11.56, 31% of the cost of the sessions that used it in one week; replaced by escalation rules in code.
+- **A stronger advisor model** (a second model the session consults for advice): $11.56, 31% of the cost of the sessions that used it in one week; replaced by escalation rules in code.
 - **Raising timeouts**: a nightly check was still cut at 290 minutes until the work was split.
 
 ### What this does not show

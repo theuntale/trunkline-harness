@@ -52,4 +52,4 @@ Read `references/change-practice.md` when a change touches a stored format or ca
 The gate passed on the pushed tree, CI is green or its pending state is reported, and risk changes have their pinning test.
 
 ## Stop when
-A step needs force, a skipped check or an owner decision: report it instead.
+A step needs force, a skipped check or an owner decision, would destroy something or leave the project, or a hook or permission rule refused it: report it instead of doing it another way.
