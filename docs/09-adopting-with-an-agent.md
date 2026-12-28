@@ -28,7 +28,7 @@ Replace the bracketed parts. One prompt per session, review the diff, run its te
 
 **Deny list (step 3).** "Read docs/03-gate-and-hooks.md, sections 'Push hook rules', 'Defaults the hook needs' and 'Settings written by sync'. Add deny rules to the project's agent settings for force pushes, tag moves and deletes and the secret files, and extend the hook's tests to them. Keep every key already in the settings file. Show the diff; change nothing outside the repo."
 
-**CI verdict and checker (step 4).** "Read docs/05-ci-standard.md and the `ci` row of docs/04-task-factory.md. Write `ci [sha] [--wait]` (exit 0 success, 1 failure with the failing lines, 2 pending, cancelled, none or blocked; GitHub only through the `gh` CLI) and a checker for rules W1-W14 that prints `OK` or one line per finding. Tests use recorded API responses and sample workflow files, one passing and one failing per rule."
+**CI verdict and checker (step 4).** "Read docs/05-ci-standard.md and the `ci` row of docs/04-task-factory.md. Write `ci [sha] [--wait]` (exit 0 success, 1 failure with the failing lines, 2 pending, cancelled, none or blocked; GitHub only through the `gh` CLI) and a checker for rules W1-W16 that prints `OK` or one line per finding. Tests use recorded API responses and sample workflow files, one passing and one failing per rule."
 
 **Factory (step 5).** "Read docs/04-task-factory.md and docs/backlog-format.md. Write `factory.py` with `deps`, `next`, `claim`, `sync`, `ci`, `lint`, `status`, `close` (`ci` may exist from step 4). Stdlib only; GitHub access only through the `gh` CLI. Tests use a temporary git repo with a bare remote; cover the double-claim race, and `close` leaving a row open while CI is not green."
 

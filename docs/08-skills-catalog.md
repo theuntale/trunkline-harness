@@ -6,10 +6,10 @@ What exists, grouped by purpose, and the task it serves. The core process skills
 
 | Skill | Trigger | Contract |
 |---|---|---|
-| [engineering-standard](../plugins/harness-core/skills/engineering-standard/SKILL.md) | unsure how to commit, push, review, set up CI or lint; starting a project | flow of one change, commit format, risk changes, review levels, CI rules, per-language code profiles, long jobs, branch hygiene. Detail lives in `references/`, the short rules in the managed block |
-| [dev-factory](../plugins/harness-core/skills/dev-factory/SKILL.md) | taking a backlog task by ID, dispatching, closing a thread, writing a row, cutting a tag | worker protocol, task row contract, dispatcher, morning review, release policy |
+| [engineering-standard](../plugins/harness-core/skills/engineering-standard/SKILL.md) | unsure how to commit, push, review, set up CI or lint; starting a project | flow of one change, commit format, risk changes, review levels, third-party code, branch hygiene. Detail lives in `references/`, the short rules in the managed block |
+| [dev-factory](../plugins/harness-core/skills/dev-factory/SKILL.md) | taking a backlog task by ID, dispatching, closing a thread, writing a row | worker protocol, who decides, task row contract, dispatch rules |
 | [handoff](../plugins/harness-core/skills/handoff/SKILL.md) | budget warning, ~100 calls, before `/clear`, switching threads | one file at a fixed path, up to ~60 lines: goal, state, decisions, dead ends, next steps with exact commands, open questions; written after pushing work |
-| [session-retro](../plugins/harness-core/skills/session-retro/SKILL.md) | a failure, rework, wrong skill or repeated manual step | one lesson, routed to its owner (skill, `CLAUDE.md` line, lessons file, decision record, test), written as a rule with "do instead", evidence and confidence |
+| [session-retro](../plugins/harness-core/skills/session-retro/SKILL.md) | a failure, rework, wrong skill or repeated manual step | one lesson, routed to its owner (skill, `CLAUDE.md` line, lessons file, decision record, test), written as a rule with "do instead" and its evidence |
 | [skill-improvement](../plugins/harness-core/skills/skill-improvement/SKILL.md) | review or trim skills, after a problem mark | the loop in [07](07-skills-system.md) |
 | [systematic-debugging](https://github.com/theuntale/scriptless-devops-skills/tree/main/plugins/core-craft/skills/systematic-debugging) | a bug or failing test, before proposing a fix | reproduce, hypotheses ranked by likelihood, diagnostics, root cause before fix |
 | [verification-before-completion](https://github.com/theuntale/scriptless-devops-skills/tree/main/plugins/core-craft/skills/verification-before-completion) | before saying done, committing or opening a PR | run the verification commands and read the output first; evidence before assertions |
@@ -21,7 +21,7 @@ What exists, grouped by purpose, and the task it serves. The core process skills
 | llm-evaluation | measuring prompt or model quality | eval sets, automated metrics, LLM-as-judge with blind order, regression baselines |
 | mcp-builder | building an MCP server | tool design, error messages, pagination, tests |
 | [process-awareness](../plugins/harness-core/skills/process-awareness/SKILL.md) | the stuck signal fired, two facts contradict, a step is risky or hard to undo | stop and check your own explanation: facts with proof, what would disprove your version, who depends on the change, three ways it breaks, then go on, change, revert or ask |
-| [ci-workflows](../plugins/harness-core/skills/ci-workflows/SKILL.md) | adding or editing a CI workflow or runner label | naming, shell per runner group, tokens, concurrency, a trial before `main`, how a change reaches projects |
+| [ci-workflows](../plugins/harness-core/skills/ci-workflows/SKILL.md) | adding or editing a CI workflow or runner label | order of work, permissions and tokens, pinned actions, a trial before `main`, proof that a gate fails, back-out |
 | incident-postmortem | red `main`, an alert issue, a stuck runner, a failed sync | triage in order, cause, fix, and one lasting change |
 | product-brief | an idea or request that will become several backlog rows | one page: problem, user, outcome, measure, non-goals; then rows with testable acceptance |
 | owner-review | the owner asks what waits for them | one short list, most unblocking first, with a recommended answer each; answers go back as row statuses |

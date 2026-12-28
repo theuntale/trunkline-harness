@@ -52,6 +52,8 @@ Order of preference: (1) `paths`/`paths-ignore` filters; (2) a scope step that d
 | W12 | first-party actions pinned by commit SHA too |
 | W13 | a workflow that runs an AI action gates on the author's association (owner, member, collaborator) |
 | W14 | warning: push+PR workflow cancels a running `main` run (batch model wants it to finish) |
+| W15 | warning: `continue-on-error` without a reason comment |
+| W16 | warning: a scanner step that cannot fail |
 
 Exceptions: `ci-allow: <rule> <file> until YYYY-MM-DD <reason>`; an expired exception fails.
 

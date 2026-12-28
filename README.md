@@ -41,7 +41,7 @@ Poor fit: large teams that need human code review on every change, strict compli
 
 ## Install the skills
 
-Eight process skills in one plugin, `harness-core`. They are instructions for an agent, not programs. Read them before you install: a skill changes what your agent does.
+Eight process skills in one plugin, `harness-core`. They are instructions for an agent, not programs. Read them before you install: a skill changes what your agent does. You can install them at any point, also before you have any scripts. Let your agent write its own only for what is not here, mostly your domain and your project's own steps ([prompt](docs/09-adopting-with-an-agent.md#prompts-to-give-your-agent)).
 
 In Claude Code:
 

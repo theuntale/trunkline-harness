@@ -32,7 +32,7 @@ Subcommands worth having:
 | claim present | a task ID with no claim commit on `origin/main` or `HEAD` warns |
 | secrets scan | keys and tokens in the added lines of the commits ahead of origin; a scan in CI after the push only detects, so a secret that got pushed must be rotated |
 | test-weakening guard | flags deleted test files and functions, fewer assertion lines, new skip/xfail/todo markers, trivial assertions; override with a `Tests-Weakened: <reason>` trailer; mode `warn` default |
-| workflow check | CI standard rules W1..W14 where `ci-standard: v1` |
+| workflow check | CI standard rules W1..W16 where `ci-standard: v1` |
 | agents check | agent file front matter rules where `agents-check: v1` |
 | quality ratchet | size (file over 2 MB, total over 80 MB) and complexity (over 15) may not grow versus a baseline file |
 | private-terms | configured words must not appear in tracked files; list comes from an env var or a file outside the repo |
@@ -53,7 +53,7 @@ Start with the project check and the stamp; then add the other steps one at a ti
 - reading or writing secret files (`.env`, key files, credentials);
 - waiting: `gh pr checks --watch`, `gh run watch`, `sleep` of 30 seconds or more, a second blocking CI-verdict call in the same session.
 
-Chaining `gate check && git push` in one call is only a convenience, and it works only if your hook is written to accept that exact chain: the whole command is `python3 .claude/untale/gate.py check` (your gate's path), `&&`, one `git push`, with nothing before, between or after (the shell then stops before the push when the check fails). Never `;` or a pipe: they push after a failed check. A hook that merely looks for a stamp refuses the chained form the first time, because the stamp does not exist yet when the hook runs. Test both forms. An optional second layer is a native `git pre-push` hook that applies the same stamp rule; it must let the claim commit through (only backlog rows change), because `claim` pushes before any check.
+Chaining `gate check && git push` in one call is only a convenience, and it works only if your hook is written to accept that exact chain: the whole command is `python3 .claude/trunkline/gate.py check` (your gate's path), `&&`, one `git push`, with nothing before, between or after (the shell then stops before the push when the check fails). Never `;` or a pipe: they push after a failed check. A hook that merely looks for a stamp refuses the chained form the first time, because the stamp does not exist yet when the hook runs. Test both forms. An optional second layer is a native `git pre-push` hook that applies the same stamp rule; it must let the claim commit through (only backlog rows change), because `claim` pushes before any check.
 
 ### Defaults the hook needs
 

@@ -9,6 +9,9 @@ Proposed as 1.1.0.
 - Context limits of the budget hook: reminder at 200k tokens, hand off at 266k.
 
 - Workflow: the same obstacle met twice is fixed at its cause, not worked around again.
+- Queue: a green PR no longer overtakes one whose checks started earlier, and newer pending PRs no longer hold it back. Pure additions on both sides of a text file are merged.
+- CI standard: warnings W15 (`continue-on-error` without a reason) and W16 (a scanner step that cannot fail).
+- Fixes: `dev-factory` runs the gate after the commit and rebase; skill catalog rows match the published skills; unused skills are archived after asking, not deleted; a partial task is `todo (slice N done: ...)`.
 
 ## 1.0.1
 

@@ -58,7 +58,7 @@ For anything longer than a few minutes (media generation, render, benchmark, swe
 
 ## Hand-off
 
-At about 100 tool calls, or on the budget warning: push or commit the green slice, write a short handoff file (goal, state, decisions, dead ends, next steps with exact commands, open questions) to the one fixed path that survives the container, set the row `blocked (<what is left>)` or `slice N done`, end. The next session starts from the file, not from chat history.
+At about 100 tool calls, or on the budget warning: push or commit the green slice, write a short handoff file (goal, state, decisions, dead ends, next steps with exact commands, open questions) to the one fixed path that survives the container, set the row `blocked (<what is left>)` or `todo (slice N done: <what is left>)`, end. The next session starts from the file, not from chat history.
 
 ## Retro
 

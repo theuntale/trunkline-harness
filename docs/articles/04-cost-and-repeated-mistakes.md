@@ -33,7 +33,7 @@ Ordinary work goes to a mid-priced model. Simple searching goes to the cheapest.
 
 If you explain the same thing to an agent in every project, put it in a skill. A skill is a few pages that the agent loads only when the task needs it. The always-loaded instructions stay short.
 
-One central place keeps the originals. Each project gets copies and never edits them. If a skill is wrong, you fix it in the central place and the fix is copied out to every project. A skill that nobody uses for two months is removed instead of polished. A change to a skill needs a reason you can show: a failed task or a mistake that keeps coming back.
+One central place keeps the originals. Each project gets copies and never edits them. If a skill is wrong, you fix it in the central place and the fix is copied out to every project. A skill that nobody uses for two months is a candidate for the archive, not for polishing. The owner is asked first, and the file is moved, not deleted. A change to a skill needs a reason you can show: a failed task or a mistake that keeps coming back.
 
 *Without it:* the same lesson is learned again and again, by every agent, in every project, and paid for each time.
 
@@ -53,7 +53,7 @@ The harness tracks a short list: cost per task, how often an agent's work has to
 
 ## What is still open
 
-Automatic undo has no result numbers yet. The "stuck" warning is too often wrong to block anything. The queue rule for small versus big changes is not built. The details are in the [full docs](../06-token-economy.md).
+Automatic undo has no result numbers yet. The "stuck" warning is too often wrong to block anything. The details are in the [full docs](../06-token-economy.md).
 
 Next: [who should do this, and who should not](05-who-it-is-for.md).
 

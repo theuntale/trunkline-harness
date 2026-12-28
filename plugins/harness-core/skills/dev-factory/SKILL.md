@@ -24,8 +24,8 @@ A backlog table (ID, Task, Depends, Priority, Tag, Status, Acceptance), one chec
 1. Claim the row before any work. A claim is a pushed status change, so a second session sees it and gets refused. Refused, or a dependency not done: stop and report, change nothing.
 2. Bring the branch up to date. Read the row and only the documents it names. Looks bigger than about two days: stop and propose a split.
 3. Write the tests from the acceptance cell first and see them fail. Then the smallest change that passes. A risky change (stored format, protocol, permissions, CI) gets a test that pins the risk.
-4. While fixing, run only the failing tests. Then run the gate once: it must print `OK`.
-5. One commit, task ID in the scope. Push only as "gate passes, then push", never joined with `;`.
+4. While fixing, run only the failing tests.
+5. One commit, task ID in the scope. Bring it onto the latest default branch, then run the gate once: it must print `OK`. Push only as "gate passes, then push", never joined with `;`.
 6. Read the CI verdict for your commit: green, red or pending. Ask with one blocking command that has a time limit; never poll in a loop.
 7. Red: fix once. Still red: revert your own commit and set the row `reverted` with the reason. Never touch other commits, never skip or weaken a test.
 8. Close: report task, commit, verdict, what was not checked, open questions. End the session.

@@ -1,6 +1,6 @@
 ---
 name: engineering-standard
-description: "The working standard for agent-written changes on a trunk: flow of one change, gate before push, commit format, risk changes, review levels, long jobs, branch hygiene. Use when unsure how to commit, push, review or set up checks, or when starting a project. Not for taking a backlog task (dev-factory)."
+description: "The working standard for agent-written changes on a trunk: flow of one change, gate before push, commit format, risk changes, review levels, branch hygiene. Use when unsure how to commit, push, review or set up checks, or when starting a project. Not for taking a backlog task (dev-factory)."
 license: Apache-2.0
 metadata:
   copyright: "Copyright 2026 TheUntale, https://github.com/theuntale/trunkline-harness"

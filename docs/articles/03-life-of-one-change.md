@@ -68,7 +68,7 @@ There is also an optional step: **automatic undo**. If a merged change makes mai
 
 ## 7. Many changes at once
 
-When many agents finish at the same moment, changes that were fine on their own can break each other. So the system lets one change through at a time, and each one must be tested on top of the latest main first. One weakness is written down as not yet built: a small change can jump ahead of a big one that is already being tested, and the big one may wait for a long time.
+When many agents finish at the same moment, changes that were fine on their own can break each other. So the system lets one change through at a time, and each one must be tested on top of the latest main first. A small change also does not jump ahead of a big one whose tests started earlier, or the big one could wait for hours.
 
 ## What the human did
 
