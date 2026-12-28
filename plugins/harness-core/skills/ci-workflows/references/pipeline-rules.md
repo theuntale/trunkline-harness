@@ -5,7 +5,7 @@
 - One step per signal (lint, unit, coverage, build), so a red run names its cause in the step title.
 - The check on every push aims at under 5 minutes and stays under 10. Over that, move the slow part to its own job or schedule.
 - A scheduled full run is a flake detector: its findings become tasks and do not block unrelated pushes.
-- Docs-only changes skip heavy jobs; a skipped commit must not read as "pending" to whatever reads verdicts.
+- Docs-only changes skip heavy jobs. A commit they skip reads as "not applicable" only when the path filter proves it; a missing run is never success.
 - No parallel fan-out unless the runners can take it.
 
 ## Gates that really gate

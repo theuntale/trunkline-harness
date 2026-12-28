@@ -10,7 +10,7 @@ There is no installer and no code to download. The process skills can be install
 | 2 | **Gate**: `check` prints `OK` or a 60-line tail; push hook with stamp ([03](03-gate-and-hooks.md)) | a push without a green check is refused; commit, rebase, `check`, push works |
 | 3 | Deny list and secrets guard in settings | force push, tag moves, secret reads are refused |
 | 4 | CI verdict command and CI standard checker ([05](05-ci-standard.md)) | verdict exit codes 0/1/2; checker prints `OK` on your workflows |
-| 5 | Backlog format and factory `next/claim/ci/close` ([04](04-task-factory.md), [BF-v1](backlog-format.md)) | two sessions claim the same row, one gets `TAKEN` |
+| 5 | Backlog format and factory `next/claim/ci/close` ([04](04-task-factory.md), [BF-v1](backlog-format.md)) | two sessions claim the same row, one gets `TAKEN`; a third failure blocks a row |
 | 6 | Budget hook and gate ([06](06-token-economy.md)) | the model is reminded at 60 calls and blocked at 200 |
 | 7 | Token accounting: `line`, `daily` | a task's final report ends with a token line |
 | 8 | Skills repo and sync; a few process skills ([07](07-skills-system.md), [08](08-skills-catalog.md)) | `sync --check` is green; a typed `/skill` loads |
@@ -30,20 +30,15 @@ Replace the bracketed parts. One prompt per session, review the diff, run its te
 
 **CI verdict and checker (step 4).** "Read docs/05-ci-standard.md and the `ci` row of docs/04-task-factory.md. Write `ci [sha] [--wait]` (exit 0 success, 1 failure with the failing lines, 2 pending, cancelled, none or blocked; GitHub only through the `gh` CLI) and a checker for rules W1-W16 that prints `OK` or one line per finding. Tests use recorded API responses and sample workflow files, one passing and one failing per rule."
 
-**Factory (step 5).** "Read docs/04-task-factory.md and docs/backlog-format.md. Write `factory.py` with `deps`, `next`, `claim`, `sync`, `ci`, `lint`, `status`, `close` (`ci` may exist from step 4). Stdlib only; GitHub access only through the `gh` CLI. Tests use a temporary git repo with a bare remote; cover the double-claim race, and `close` leaving a row open while CI is not green."
+**Factory (step 5).** "Read docs/04-task-factory.md and docs/backlog-format.md. Write `factory.py` with `deps`, `next`, `claim`, `sync`, `release`, `pause`, `fail`, `dispatch`, `ci`, `lint`, `status`, `close` (`ci` may exist from step 4). Stdlib only; GitHub access only through the `gh` CLI. Tests use a temporary git repo with a bare remote; cover the double-claim race, `close` leaving a row open while CI is not green, and the third `fail` blocking a row."
 
 **Budget hook.** "Read docs/06-token-economy.md. Write the PostToolUse and PreToolUse budget hooks reading the session transcript incrementally. Swallow every internal error (a hook must never break a session). Tests for each threshold and for the allowed-tools list past the block."
 
 **Skill** (for one that is not published, or to adapt one that is). "Read docs/07 and docs/08, entry [skill]. Write SKILL.md under 5 KB with a description up to 500 characters in third person. First write 3 realistic tasks plus one should-not-trigger prompt and note where you fail without the skill; keep only what fixes those failures."
 
-## Acceptance tests for the whole adoption
+## Acceptance of the whole adoption
 
-1. Break the build on purpose, try to push: refused. Fix, push: allowed.
-2. Start two sessions, claim the same row: exactly one succeeds.
-3. Push a red commit to `main` in a throwaway repo: an alert issue opens and closes on green.
-4. Run a session past 200 calls: tools are denied except git and the harness; a handoff file exists.
-5. Add a skill, sync, edit the copy: `sync --check` fails.
-6. Grep your repos for your private terms: zero hits in anything you publish.
+Go through the [conformance table](12-conformance.md) in a throwaway repo.
 
 ## Adapting
 

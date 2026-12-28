@@ -68,7 +68,7 @@ There is also an optional step: **automatic undo**. If a merged change makes mai
 
 ## 7. Many changes at once
 
-When many agents finish at the same moment, changes that were fine on their own can break each other. So the system lets one change through at a time, and each one must be tested on top of the latest main first. A small change also does not jump ahead of a big one whose tests started earlier, or the big one could wait for hours.
+When many agents finish at the same moment, changes that were fine on their own can break each other. So where a project turns on the landing queue (it is optional and covers pull requests only), the system lets one change through at a time, and each one must be tested on top of the latest main first. This is best effort: someone who saves to main directly can slip in between, and the server check on main is what catches that. A small change also does not jump ahead of a big one whose tests started earlier, or the big one could wait for hours.
 
 ## What the human did
 

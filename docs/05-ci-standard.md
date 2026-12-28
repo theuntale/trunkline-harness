@@ -2,6 +2,18 @@
 
 One CI standard for every repo. A project opts in with `ci-standard: v1` once its FAIL rows are closed; until then the checker only advises.
 
+## What depends on your runners
+
+Most rules hold anywhere: explicit permissions, timeouts, pinned actions, one concurrency group, no untrusted input in `run:`, docs-only changes skip heavy jobs, a clear verdict per commit. A few exist because the author has **a few self-hosted runners** shared by several projects:
+
+| Only for few shared runners | With enough hosted runners |
+|---|---|
+| [Runners](#runners): self-hosted first, size classes, watchdog | use hosted runners, drop this section |
+| [Sequential](#sequential) and rule W3: no parallel jobs | a matrix is fine; keep `timeout-minutes` |
+| collapsing pushes into one pending batch run | a run per push is fine; automatic revert then covers more |
+
+W10 applies only where jobs run on Windows runners.
+
 ## Runners
 
 - Self-hosted first; hosted only as a fallback for light jobs and only inside the free quota. A watchdog reruns a light workflow on hosted after it queued too long and hosted spend is under 80 %; heavy jobs never move to hosted; at 95 % spend or blocked jobs, the owner switches the repo variable to self-only.
@@ -32,7 +44,7 @@ Touched-path tests: on a PR, run only tests whose import graph reaches changed f
 
 ## Docs-only changes must not run heavy CI
 
-Order of preference: (1) `paths`/`paths-ignore` filters; (2) a scope step that decides from the diff against the **parent of the pushed range** (not "last green commit") and skips code jobs by `needs`/`if`, when tests read docs; (3) the CI-verdict tool reports a filtered sha as success, not pending.
+Order of preference: (1) `paths`/`paths-ignore` filters; (2) a scope step that decides from the diff against the **parent of the pushed range** (not "last green commit") and skips code jobs by `needs`/`if`, when tests read docs; (3) the CI-verdict tool reports a filtered sha as [not applicable](04-task-factory.md#ci-verdict) when the filters prove it (recommendation); otherwise it stays pending.
 
 ## Mechanical rules (checker, text-based, no YAML library needed)
 

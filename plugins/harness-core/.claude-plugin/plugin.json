@@ -1,6 +1,6 @@
 {
   "name": "harness-core",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Process skills the harness needs: task factory, engineering standard, CI workflow changes, long jobs, handoff, process awareness, session retro, skill improvement",
   "author": {
     "name": "TheUntale"

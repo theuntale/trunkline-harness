@@ -9,7 +9,7 @@ One entry point, `gate check`:
 - Runs the project's check (`check:` lines in `.claude/skills.txt`; the first whose program is on `PATH`, run as an argument list without a shell; none means fail). The command covers lint, types, tests and format.
 - Runs the harness' own mechanical checks (below) as steps.
 - Output contract: stdout is exactly `OK` on success (warnings and notes go to stderr); otherwise the failing step names and the **last 60 lines** of its output plus a log path. Exit code non-zero on failure.
-- Records a stamp for the commit that passed: the hash of the committed content tree (`git rev-parse HEAD^{tree}`, so it does not change when only a commit message or commit id changes), plus the patch-id of the change against `origin/main`. A rebase onto a newer `origin/main` does change the content tree; the patch-id is what recognises the same change after that rebase. `check` deletes the old stamp first, so a failed check leaves no stamp, and so does a dirty working tree: if `git status --porcelain` is not empty, before or after the check, `check` fails (ignore generated files in `.gitignore`), because the check would test files that the push does not carry. The gate therefore runs **after** the commit (and after the rebase), on exactly what will be pushed; amending or committing again invalidates the stamp.
+- Records a stamp for the commit that passed: the hash of the committed content tree (`git rev-parse HEAD^{tree}`, so it does not change when only a commit message or commit id changes), plus the patch-id of the change against `origin/main`. A rebase onto a newer `origin/main` does change the content tree; the patch-id is what recognises the same change after that rebase. `check` deletes the old stamp first, so a failed check leaves no stamp, and so does a dirty working tree: if `git status --porcelain` is not empty, before or after the check, `check` fails (ignore generated files in `.gitignore`), because the check would test files that the push does not carry. The gate therefore runs **after** the commit (and after the rebase), on exactly what will be pushed; a change of the tree (an amend or a new commit with other content) invalidates the stamp; a message-only amend keeps it, and the push hook checks the message again ([defaults](#defaults-the-hook-needs)).
 
 Subcommands worth having:
 
@@ -37,21 +37,21 @@ Subcommands worth having:
 | quality ratchet | size (file over 2 MB, total over 80 MB) and complexity (over 15) may not grow versus a baseline file |
 | private-terms | configured words must not appear in tracked files; list comes from an env var or a file outside the repo |
 | red-main | refuse while the alert issue is open unless `Fixes-red:` trailer; the issue has the label `alert` and a title starting `main is red:`; if it cannot be read (offline), let the push through |
-| budget report | prints `BUDGET:`/`HANDOFF:` lines; at the block limit refuses until the handoff file exists |
+| budget report | prints `BUDGET:`/`HANDOFF:` lines; at the block limit refuses until the task's handoff file exists |
 
 Start with the project check and the stamp; then add the other steps one at a time, each new one as a warning until it has run clean (subjects and trailers are small enough to fail from the start).
 
-**`risk`** says yes for: CI files (`.github/`), dependency manifests and lock files, decision records (`adr/`, `decisions/`), any `risk:` glob of the project, or more than 400 changed lines outside tests, data and docs. `risk-label` adds the label when it says yes. **`verify`** re-runs in CI what needs no local state: forced push, commit subjects and trailers, secret-like files, and harness files changed by anything but a sync commit.
+**`risk`** is the mechanical part of the [risk list](02-workflow.md#risk-changes). It says yes for: CI files (`.github/`), dependency manifests and lock files, decision records (`adr/`, `decisions/`), any `risk:` glob of the project, or more than 400 changed lines outside tests, data and docs. `risk-label` adds the label when it says yes. **`verify`** re-runs in CI what needs no local state: forced push, commit subjects and trailers, secret-like files, and harness files changed by anything but a sync commit.
 
 ### Push hook rules
 
 `PreToolUse` on the shell tool denies:
 
-- `git push` to `main` unless a stamp already exists for the tree being pushed, or the same patch cleanly rebased onto a newer origin (same patch-id; CI checks the combination). The hook runs **before** the shell command, so it can only see a stamp written by an earlier call: the order is commit, rebase, `gate check` (its own call), then push;
+- `git push` to `main` unless a stamp already exists for the tree being pushed, or the same patch cleanly rebased onto a newer origin (same patch-id; see [rebase after the check](#rebase-after-the-check)). The hook runs **before** the shell command, so it can only see a stamp written by an earlier call: the order is commit, rebase, `gate check` (its own call), then push;
 - any force push, and bypasses (`--no-verify`, `commit -n`, `core.hooksPath`);
 - moving or deleting a release tag (`vX.Y.Z`);
 - reading or writing secret files (`.env`, key files, credentials);
-- waiting: `gh pr checks --watch`, `gh run watch`, `sleep` of 30 seconds or more, a second blocking CI-verdict call in the same session.
+- waiting: `gh pr checks --watch`, `gh run watch`, `sleep` of 30 seconds or more, a second blocking CI-verdict call for the same sha, and a third in one session ([04](04-task-factory.md#ci-verdict)).
 
 Chaining `gate check && git push` in one call is only a convenience, and it works only if your hook is written to accept that exact chain: the whole command is `python3 .claude/trunkline/gate.py check` (your gate's path), `&&`, one `git push`, with nothing before, between or after (the shell then stops before the push when the check fails). Never `;` or a pipe: they push after a failed check. A hook that merely looks for a stamp refuses the chained form the first time, because the stamp does not exist yet when the hook runs. Test both forms. An optional second layer is a native `git pre-push` hook that applies the same stamp rule; it must let the claim commit through (only backlog rows change), because `claim` pushes before any check.
 
@@ -65,18 +65,31 @@ Decide these once and test each.
 | Push to `main` | a `git push` whose destination is `main` (`main`, `refs/heads/main`, `+main`, `:main`, `HEAD` while on `main`), one with no refspec while on `main`, `--all` or `--mirror`. A command with `git` and `push` that you cannot parse, or one that uses `git -C`, `--git-dir` or `--work-tree`, counts too. The stamp is compared with the tree of the source ref |
 | Nested commands | split on `&&`, `\|\|`, `;`, `\|`, `&` and newlines, and treat quotes, backticks and `$(` as separators, so `bash -c "git push"` is seen; also read the command once with quotes simply removed, so `git push origin "main"` is seen, and apply both readings. String matching is not a sandbox: a push inside a script is invisible, and CI is the backstop |
 | Patch-id | `git diff $(git merge-base HEAD origin/main) HEAD \| git patch-id --verbatim`, first field (without `--verbatim` a whitespace-only edit keeps the old id). No `origin/main` or an empty diff gives an empty id, which never matches |
-| Stamp | a file at `git rev-parse --git-path gate-stamp` (per worktree, never tracked): tree hash, patch-id, `HEAD` sha |
+| Stamp | a file at `git rev-parse --git-path gate-stamp` (per worktree, never tracked): tree hash, patch-id, `HEAD` sha, the `origin/main` sha at check time |
 | Reword after the check | the tree stamp survives, so the hook runs the subject and trailer checks again at push time |
 | Secret files | `.env` and `.env.*` (not `.example` or `.sample`), `*.pem`, `*.key`, private SSH keys, `client_secret*.json`, `token.json`, files under `config/` with `secret` or `token` in the name; the project extends the list |
 
 **A guard hook must fail closed for the dangerous action.** In Claude Code a hook blocks a call only with exit code 2 (exit 1 is a non-blocking error); by default any other failure (the interpreter is missing, a crash, a timeout) is a non-blocking error and the call goes through. So the push hook command must test for its interpreter (by running it, `python3 -c ''`) and for its script file first: with both, it runs the checks; otherwise it refuses `git push` (exit code 2 and a reason on stderr) and lets every other command run, so a broken machine can still commit. The script test matters because `python3 missing.py` also exits 2, which reads as a deliberate deny of every matched command. For the refusal branch use only shell built-ins (a `while read` loop over stdin and `case` to spot `git` and `push`), so it does not depend on `cat` or `grep`. Claude Code 2.1.295 and later also accepts `"onFailure": "block"` on a hook, which turns a timeout or crash into a deny; it denies every matched command, not just pushes, so add it only if you accept that (checked 2026-12, hooks reference). Test: without the interpreter, and without the script, a push is refused while `ls` and `git commit` run.
+
+### When the agent changes its own checks
+
+The gate, hook scripts, check configuration and workflows are files the agent can commit, so a green result may come from a check it has just weakened. We run only a warning: the merge job, taken from `main`, labels a pull request that edits its own checks; a direct push is not covered. The rest is a recommendation. For a change that touches them:
+
+- run the check from the version on `main` (a second checkout of `main`; its scripts read the changed tree as data and never execute the change's code with a write token);
+- take the workflow that does this from the default branch too: a workflow edited in a pull request can otherwise skip the step. GitHub's `pull_request_target` reads the workflow from the default branch, but running the pull request's code under it hands that code your secrets ([GitHub docs](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target), checked 2026-12);
+- give the agent's token no permission to change workflow files, or let the owner merge such changes;
+- where the plan allows, add a [ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) on `main` with required status checks. Rulesets work in public repositories on GitHub Free; private repositories need Pro, Team or Enterprise Cloud (checked 2026-12). A required check proves only that a check of that name passed, so it does not replace the points above.
+
+### Rebase after the check
+
+The same patch-id says that your change is the same, not that it behaves the same on a new base: someone may have changed a function you call. Recommendation: accept the patch-id only when everything that arrived with the new base is backlog or changelog files (`git diff --name-only <base at check> origin/main`, so the stamp records that base); otherwise run the gate again. Ours is looser: it accepts the same patch-id on any newer base, warns when other files arrived with it (it can be set to refuse) and leaves the combination to CI.
 
 ## Session hooks
 
 | Hook | Event | Does | Blocking? |
 |---|---|---|---|
 | budget | `PostToolUse` | counts model calls and context size from the transcript increment; at 60 calls or 200k context adds a reminder to the model and a message to the user; at 100 calls or 266k says hand off now; repeats every 40 calls | never |
-| budget gate | `PreToolUse` | from 200 calls denies every tool except `git` and the harness scripts, tells the model to write a handoff and end; the handoff is written through a harness subcommand (for example `gate handoff`) or by allowing writes to that one file; subagents are not blocked | yes |
+| budget gate | `PreToolUse` | from 200 calls denies every tool except `git` and the harness scripts, tells the model to write a handoff and end; the handoff is written through a harness subcommand (for example `gate handoff`) or by allowing writes to the handoff folder; subagents are not blocked | yes |
 | stuck signal | `PostToolUse`, `PostToolUseFailure` | a pure counter over results (see below); warns the model, never blocks | warn only |
 | usage log | `PostToolUse` (Skill), `UserPromptExpansion`, failures, `SessionEnd` | appends skill events to a local JSONL; never prompts, arguments, output or paths | async |
 | token summary | `Stop` | writes one small JSON per session with counts only | async |

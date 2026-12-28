@@ -36,7 +36,7 @@ Add the rest (task list, session limits, skills, alerts, daily summary) only whe
 
 ## How to adopt it without installing strangers' code
 
-The main repository has no scripts, on purpose. A harness runs with your permissions and touches every project, so it is exactly the kind of software that deserves suspicion. So you get the description, and your own agent writes the code. You read it, try it in a throwaway project, and finish with four checks: a broken change is refused; two agents cannot take one task; a red main opens one alert; a runaway session is stopped.
+The main repository has no scripts, on purpose. A harness runs with your permissions and touches every project, so it is exactly the kind of software that deserves suspicion. So you get the description, and your own agent writes the code. You read it, try it in a throwaway project, and start with four checks (the full list is the [conformance table](../12-conformance.md)): a broken change is refused; two agents cannot take one task; a red main opens one alert; a runaway session is stopped.
 
 ## Two companion repositories
 

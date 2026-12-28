@@ -13,11 +13,11 @@ The author measured their own sessions. Most of the cost was not the work itself
 
 ## The session limit (the shift limit)
 
-An agent that loses its way can run for hours. So the harness counts steps.
+An agent that loses its way can run for hours. So the harness counts steps. One step is one reply from the model.
 
 | When | What happens |
 |---|---|
-| At 60 steps | a reminder: finish what you are doing, then hand over |
+| At 60 steps | a reminder: finish the current step, start nothing new |
 | At 100 steps | "hand over now" |
 | At 200 steps | most tools are switched off, only saving work is allowed |
 
@@ -27,7 +27,7 @@ The same limits apply to the size of the context: a reminder at 200k tokens, "ha
 
 Handing over means writing a short note: the goal, what is done, what was tried and failed, and exactly what to do next. A fresh session starts from that note and not from the long chat history. One task per session, and a new session for the next one.
 
-Ordinary work goes to a mid-priced model. Simple searching goes to the cheapest. Only design work, or a bug that two cheap tries could not fix, goes to a strong one. The strong model is meant to take a minority of the spending. These routes are set in the project's settings, so they do not rely on the agent remembering.
+Ordinary work goes to a mid-priced model. Simple searching goes to the cheapest. Only design work, or a bug that two cheap tries could not fix, goes to a strong one. The strong model is meant to take a minority of the spending. The cheap and default models are set in the project's settings; choosing the strong one is a written rule the agent follows.
 
 ## Skills: write know-how once (recipe cards)
 

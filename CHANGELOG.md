@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.2.0
+
+- Factory: claim-commit contract; a worker whose claim went stale checks ownership before push and close (we run a warning before the push; the check at close is a recommendation); retry limit, the third failed try blocks the row with a reason.
+- Gate: rebase after the check; how to stop an agent from weakening its own checks, with rulesets and their plan limits (recommendations).
+- Recovery: the landing lock described as a hold sign, not a mutex; what a red-`main` alert should list.
+- Risk changes: one list, which the other documents and skills refer to.
+- `dev-factory`: a finished session is not a finished task.
+- Security: independent acceptance for authentication, authorisation, migrations, infrastructure as code, CI and secrets (advice).
+- Metrics: cost per accepted task, retries and rework included (recommendation).
+- New document 12 Conformance: scenario, expected behaviour, how to test, what to look at from outside.
+- Delivery: a route per kind of change; a risk change after the first release goes through a pull request. One order of steps everywhere.
+- CI verdict: a table of verdicts; a missing run is never success; one blocking call per pushed sha, two per task.
+- Factory: allowed row status transitions; close conditions, so that a reverted or partly done task does not close; releases: who decides what.
+- Landing: described as best effort between the check and the merge.
+- Handoff: one file per task in one folder.
+- Budgets: a call is one model call; 60 means finish the step, 100 means hand off.
+- Security: every control marked as prose, warns, detects, blocks or recovers. CI standard: which rules exist only for a few shared runners.
+- Conformance: stable IDs, grouped, with new scenarios for close, verdicts, landing and handoff.
+- Contradictions removed across the documents, skills and templates.
+
 ## 1.1.0
 
 - Skills: eight process skills as text in `plugins/harness-core`, installable through a plugin marketplace file. The catalog links them.

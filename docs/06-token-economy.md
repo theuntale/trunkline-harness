@@ -2,20 +2,27 @@
 
 Measured on the owner's own sessions: most of the cost is **cache reads of long sessions** and **fixed startup context** (system prompt, tools, MCP, skills, `CLAUDE.md`), not tool output. Typical numbers: fixed context 65-75 % of input, Bash output 2-4 % of cost. So the levers are short sessions, small fixed context and cheap default models.
 
+## What is counted
+
+A **call** in these documents is one **model call**: one response of the model, counted once by its message id, however many tool calls it holds. The budget hook, the daily report and the hand-off limits count this. The one other counter is the CI-verdict limit, which counts blocking commands ([04](04-task-factory.md#ci-verdict)).
+
+The context limits (200k, 266k) were set for a large context window; scale them to the window of your model (recommendation).
+
 ## Rules and their mechanisms
 
 | Rule | Mechanism |
 |---|---|
 | One task per thread | dispatcher opens a thread per task; the budget hook reminds |
-| Soft limit 60 calls or 200k context: finish the step, hand off | PostToolUse hook injects a reminder into the model and a message to the user |
-| Hard note at 100 calls or 266k; repeat every 40 | same hook |
+| Soft limit 60 calls or 200k context: finish the step, take nothing new | PostToolUse hook injects a reminder into the model and a message to the user |
+| Hand off at 100 calls or 266k; repeat every 40 | same hook |
+| 120 calls | not a limit inside the session: the daily report flags it as runaway |
 | Block at 200 calls | PreToolUse hook denies all tools except `git` and harness scripts; model writes the handoff (the one write path left open, see [03](03-gate-and-hooks.md#session-hooks)) and ends |
 | Subagents default to the cheap model | `CLAUDE_CODE_SUBAGENT_MODEL` in settings |
 | Search agent on the smallest model | project agent file overrides the built-in |
-| Opus-class only for design, architecture, a bug after two failed cheap tries | explicit `model` on thread start; reason in one line |
+| Opus-class only for design, architecture, a bug after two failed cheap tries, the blind judge | explicit `model` on thread start; reason in one line |
 | Top tier only if the owner asks | never default, scheduled or subagent |
 | Deterministic work as scripts | gate prints `OK` or a 60-line tail |
-| Never wait or poll | pre-tool hook denies watch/poll/long sleep and a second blocking CI wait |
+| Never wait or poll | pre-tool hook denies watch/poll/long sleep and extra blocking CI waits |
 | `/clear` between tasks; `/compact <focus>` only to continue the same task | rule |
 | Concise output style | settings `outputStyle` |
 
@@ -28,7 +35,7 @@ Model order for a subagent (Claude Code sub-agents documentation, checked 2026-1
 | gate, lint, CI digests | none (scripts) or a small local model |
 | search, read-only subagents | smallest |
 | coordinator, routine threads, reviews R0/R1, long-job collect, scheduled tasks | default (mid) |
-| design, cross-repo architecture, deep review of a risk change, bug after two failed tries | strong |
+| design, cross-repo architecture, deep review of a design no tool can check, bug after two failed tries | strong |
 | top tier | owner's explicit request |
 
 De-escalate at once: a strong-model thread ends with a written plan, implementation runs in a fresh default-model thread. Target: strong-model share under 20 % of spend.

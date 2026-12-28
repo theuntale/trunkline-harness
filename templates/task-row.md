@@ -21,6 +21,8 @@ Docs to read (paths only). Known traps. Out of scope.
 
 ## Handoff file
 
+`handoffs/<ID>.md`, one per task:
+
 ```
 # Handoff: <topic>
 Written: <date, time, timezone>. Verify before acting.
@@ -34,7 +36,7 @@ Written: <date, time, timezone>. Verify before acting.
 
 ## Final report of a task
 
-`task ID, sha, CI: success, <token line>, open questions` and nothing else.
+`task ID, sha or PR, CI verdict, <token line>, open questions, at most three lesson lines` and nothing else.
 
 ## `.claude/skills.txt`
 

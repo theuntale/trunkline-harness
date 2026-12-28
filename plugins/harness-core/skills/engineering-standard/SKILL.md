@@ -11,20 +11,21 @@ metadata:
 The project's instruction file carries the short rules; this is the detail. Where the project's own rules differ, they win.
 
 ## Flow of one change
-1. Small commits on a short branch or the session branch.
-2. Fetch and rebase on the default branch.
-3. Run the gate (one command: `OK`, or the failing step's last lines). While fixing, rerun only the failing part.
-4. Risk change: add a test that pins the risk before the push.
-5. Push only when the gate passed on this exact tree. A hook should refuse otherwise; never bypass it.
-6. Red CI from your push: fix once or revert your own commit, in the same session.
+1. Tests, then code. While fixing, rerun only the failing part.
+2. Risk change: add a test that pins the risk.
+3. Changelog line, then commit (small commits; a branch is pushed only for a pull request).
+4. Fetch and rebase on the default branch.
+5. Run the gate (one command: `OK`, or the failing step's last lines).
+6. Deliver only when the gate passed on this exact tree; a hook should refuse otherwise, never bypass it. A risk change after the first release goes through a pull request ([Delivery](https://github.com/theuntale/trunkline-harness/blob/main/docs/02-workflow.md#delivery)).
+7. Red CI from your push: fix once or revert your own commit, in the same session.
 
-Never force-push shared branches, never move a release tag. Delete a merged branch; leave no pushed branch behind without telling the owner.
+Never force-push, never move a release tag. Delete a merged branch; leave no pushed branch behind except the branch of an open pull request.
 
 ## Commits
 `type(scope): imperative summary`, at most 72 characters; types feat, fix, refactor, perf, test, docs, build, ci, chore. Task ID in the scope. The body says why.
 
 ## Risk changes
-Stored or wire formats, settings schemas, CI, dependencies, permissions, architecture, a public release, more than about 400 changed lines of non-test code, or anything that needs an owner decision.
+What counts as one is a single list: [Risk changes](https://github.com/theuntale/trunkline-harness/blob/main/docs/02-workflow.md#risk-changes). A project's own list wins.
 
 ## Review levels
 | Level | When | How |

@@ -30,7 +30,7 @@ Cloud sessions see only what is committed in the repo. Copies in the project mak
 - Add only what the model does not already know. Prefer a default over a menu. A script or test beats prose.
 - No project names, paths, personal data or secrets inside skills. A skill used only by the central repo carries `metadata: scope: central` and is listed by no project.
 - Third-party skills only with a commercial-use licence (MIT, Apache-2.0, BSD, CC0, CC BY), recorded in `NOTICE` with the author's licence file kept.
-- Every skill in `plugins/` is listed by at least one project; otherwise it moves to `archive/`.
+- Every skill in `plugins/` is listed by at least one project, except `scope: central` ones; otherwise it moves to `archive/`.
 
 ## Improving a skill (the loop)
 
@@ -39,7 +39,7 @@ Cloud sessions see only what is committed in the repo. Copies in the project mak
 3. Research sources only for the gap; primary sources first, dates checked, a key claim needs two independent sources or one primary.
 4. Edit within budgets; net size must not grow without a baseline failure that justifies it.
 5. Check before and after on the same tasks, including one should-not-trigger prompt; grade blind where possible.
-6. Ship: gate `OK`, commit, one changelog line per change, sync does the rest. Cadence: top three candidates a month, or right after a problem mark; do not polish a skill unused for 60 days: ask the owner whether to archive it (move, never delete).
+6. Ship: one changelog line per change, commit, gate `OK`, push; sync does the rest. Cadence: top three candidates a month, or right after a problem mark; do not polish a skill unused for 60 days: ask the owner whether to archive it (move, never delete).
 
 ## Intake and reuse (every new skill)
 

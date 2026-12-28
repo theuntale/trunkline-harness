@@ -7,9 +7,10 @@ Rules: deterministic, no model, no personal data. Counts, ratios and durations o
 | Metric | Definition |
 |---|---|
 | Tokens and cost per task | `line` at close; list-price equivalent, not a bill |
+| Cost per accepted task (ours counts only the token cost of sessions that landed a commit for the task; the rest is a recommendation) | all spend on a task, including failed, abandoned and reverted tries and later rework fixes, summed and divided by the number of accepted tasks (done, CI green, not reverted within 48 h). Add CI minutes and owner interventions as separate columns |
 | Strong-model share | share of spend on the strong tier; target under 20 % |
 | Median startup context | everything loaded before the first prompt |
-| Runaway sessions | local 120+ calls; cloud over a few dollars in one day |
+| Runaway sessions | local 120+ [model calls](06-token-economy.md#what-is-counted); cloud over a few dollars in one day |
 | **Rework rate** | commits made by an agent (trailer with the agent name or session) that within 48 h are reverted (`This reverts commit`) or followed by a `fix` commit that touches the same file and either carries the same task ID or edits the same changed lines (overlapping files alone gave a false 62 %: a measuring error); per model, project and week. Fix commits are not counted as base, only as the signal. Squash merges lose the model name, so compare by project and week too |
 | CI red-after-push | agent commits whose own check runs finished red |
 | Claim to green time | claim commit to green CI of the task commit |

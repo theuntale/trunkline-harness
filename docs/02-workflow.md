@@ -6,10 +6,26 @@
 2. `git fetch origin main && git rebase origin/main`. Read the task row, its task file and only the documents they name.
 3. **Tests first** from the acceptance criteria; watch them fail. Then the smallest code that passes. Stay inside the task: something else broken becomes a new backlog row, not a drive-by fix.
 4. Run only the failing tests while fixing.
-5. Risk change? Add a test that pins the risky behaviour first (see below).
-6. One commit with code, tests and a changelog fragment. Rebase onto `origin/main`, then run the **gate** once on that commit: it prints `OK` or the last 60 lines of the failing step. Push to `main`. The push hook refuses the push unless the gate passed on this exact tree; a new commit or amend means running the gate again.
-7. At most one blocking CI-verdict call. Green: report and end. Red: fix forward once; still red: revert your own commit, push, mark the row `reverted`. Automatic revert (below) covers only squash-merged PRs: a direct push that turned `main` red is yours to revert. Pending: end with a short brief for whoever collects.
-8. Report: task, sha, CI verdict, token line, open questions. End the session. One claim per session.
+5. Risk change? Add a test that pins the risky behaviour (see below).
+6. One commit with code, tests and a changelog fragment. Rebase onto `origin/main`, then run the **gate** once on that commit: it prints `OK` or the last 60 lines of the failing step. The push hook refuses the push unless the gate passed on this exact tree, or on the same change after a rebase (recommended only when the rebase brought in backlog and changelog edits alone, [03](03-gate-and-hooks.md#rebase-after-the-check)); any change of content after that means running the gate again.
+7. Check that the claim is still yours ([04](04-task-factory.md#stale-worker); ours warns), then deliver by the [route](#delivery) of the change.
+8. After a push to `main`, one blocking CI-verdict call per pushed sha, two per task ([04](04-task-factory.md#ci-verdict)). Green: report and end. Red: fix forward once; still red: revert your own commit, push (with a `Fixes-red:` trailer if the alert is already open), mark the row `reverted`. Automatic revert (below) covers only squash-merged PRs: a direct push that turned `main` red is yours to revert. Pending: end with a short brief for whoever collects.
+9. Report: task, sha or PR, CI verdict, token line, open questions, at most three lesson lines. End the session. One claim per session.
+
+The order is always: tests, code, risk test, changelog, commit, rebase, gate, deliver.
+
+## Delivery
+
+| Change | Route |
+|---|---|
+| not a risk change | gate, push to `main` |
+| risk change before the first release | a test that pins the risk, gate, push to `main` |
+| risk change after the first release | the same, but push a branch and open a pull request labelled `automerge`; the session makes no verdict call and ends; the row stays `in-progress` until the merged commit is green |
+| needs an owner decision | do not deliver: set the row `blocked (<reason>)` and add an owner row |
+
+A pull request whose checks are red is not merged, and nobody is waiting on it. Recommendation: the digest lists red `automerge` pull requests, and the row is released so that a new session fixes the same branch. A merged change that turns `main` red belongs to the alert ([red main](#red-main)): where automatic revert is off, the owner or coordinator assigns it.
+
+"Released" means a release tag `v*` exists. Ours warns at a direct push of a risk change after that; the route itself is a rule the agent follows.
 
 ## Commits
 
@@ -17,10 +33,23 @@
 
 ## Risk changes
 
-A change is a risk change when it touches: wire protocol or save format, settings or config schema, CI and workflows, dependencies, architecture (needs a decision record), public release, or more than about 400 changed lines of non-test code. A classifier decides by **path and size only**, it never reads the diff.
+This is the one list; other documents and the skills refer to it. A change is a risk change when it touches:
 
-- Before first release: self-review, a test that pins the risk (contract, migration, golden file, schema test), push.
-- After first release: pull request with label `automerge`; a workflow adds the marker label `risk`; it squash-merges itself on green CI. The marker only feeds the digest and a random audit of merged risk PRs.
+- wire protocol, save or other stored format;
+- settings or config schema;
+- CI and workflows, including the gate and hook scripts;
+- dependencies;
+- permissions;
+- architecture (needs a decision record);
+- a public release;
+- more than about 400 changed lines outside tests, data and docs.
+
+A change that needs an owner decision is not delivered at all until the owner decides ([delivery](#delivery)).
+
+A classifier sees only part of it: it decides by **path and size only** and never reads the diff. The rest is the author's duty to declare.
+
+- Pin it with a test (contract, migration, golden file, schema test), then take its [delivery route](#delivery). Before the first release, review it yourself.
+- On the pull request route a workflow adds the marker label `risk`; the PR squash-merges itself on green CI. The marker only feeds the digest and a random audit of merged risk PRs.
 - Model review (`/code-review`) is used only for design decisions that no tool can check.
 
 ## Review levels
@@ -29,12 +58,12 @@ A change is a risk change when it touches: wire protocol or save format, setting
 |---|---|---|
 | L0 | gate + CI + hygiene workflow (secrets scan, workflow lint, commit subjects) | every push |
 | L1 | a test that pins the risk | risk change |
-| L2 | model review in the session | design no tool covers |
+| L2 | fresh-context model review | design no tool covers |
 | L3 | owner decision | canon, money, publishing, irreversible |
 
 ## Red main
 
-When CI on `main` finishes red, a workflow opens one issue labelled `alert` and `needs-owner` and closes it when main is green again. While it is open, the gate refuses pushes unless a commit ahead of origin carries a `Fixes-red: <why>` trailer. Your own red push is yours: fix once or revert immediately. Never skip or weaken a test to get green; a quarantine exists only with proof that the test passed and failed on the same commit, a row that fixes it and an expiry; a guard flags deleted tests, removed assertions, new skip markers and `assert True`.
+When CI on `main` finishes red, a workflow opens one issue labelled `alert` and `needs-owner` and closes it when main is green again. The alert lists the commits since the last green run (the newest 15), so that whoever fixes it sees the suspect range. A direct push is never reverted automatically: its author fixes or reverts it, and an unclear case goes to the owner. While the alert is open, the gate refuses pushes unless a commit ahead of origin carries a `Fixes-red: <why>` trailer. Your own red push is yours: fix once or revert immediately. Never skip or weaken a test to get green; a quarantine exists only with proof that the test passed and failed on the same commit, a row that fixes it and an expiry; a guard flags deleted tests, removed assertions, new skip markers and `assert True`.
 
 ### Automatic revert
 
@@ -50,7 +79,7 @@ It never reverts a merge commit, a bot commit, a revert, or a commit that is not
 
 ## Branches and releases
 
-No pushed branch is left behind: merged PR branches are deleted (automerge does it; by hand otherwise), unmerged work is merged or removed. Releases are annotated SemVer tags `vX.Y.Z` on a green `main` commit and are cut automatically (see [04](04-task-factory.md#releases)); a person only has to act on a major one. Tags are never moved or deleted (deny rules enforce it). Non-release markers use a prefix (`baseline/...`, `archive/...`), never `v`.
+No pushed branch is left behind: merged PR branches are deleted (automerge does it; by hand otherwise), unmerged work is merged or removed. Releases are annotated SemVer tags `vX.Y.Z` on a green `main` commit; who decides what is in [04](04-task-factory.md#releases). Tags are never moved or deleted (deny rules enforce it). Non-release markers use a prefix (`baseline/...`, `archive/...`), never `v`.
 
 ## Long jobs: submit and exit
 
@@ -58,7 +87,7 @@ For anything longer than a few minutes (media generation, render, benchmark, swe
 
 ## Hand-off
 
-At about 100 tool calls, or on the budget warning: push or commit the green slice, write a short handoff file (goal, state, decisions, dead ends, next steps with exact commands, open questions) to the one fixed path that survives the container, set the row `blocked (<what is left>)` or `todo (slice N done: <what is left>)`, end. The next session starts from the file, not from chat history.
+At about 100 [model calls](06-token-economy.md#what-is-counted) or 266k context (the reminder at 60 only says: finish the step, take nothing new): push or commit the green slice, write a short handoff file (goal, state, decisions, dead ends, next steps with exact commands, open questions), one file per task in one fixed folder that survives the container (`handoffs/<ID>.md`), pause the row as `todo (slice N done: <what is left>)`, or `blocked (<reason>)` only when the owner has to act, end. The next session starts from the file, not from chat history.
 
 ## Retro
 

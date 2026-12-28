@@ -13,9 +13,9 @@ A rule a script can check belongs in the project's workflow checker with a test,
 ## Order
 1. Read the nearest existing workflow and the project's CI rules. Do not add a workflow for what a step in an existing job can do.
 2. Choose runner, then trigger. Push checks on the default branch only, pull requests on `pull_request`, heavy jobs on a schedule or manual dispatch.
-3. Write it with `permissions: contents: read`, `timeout-minutes` on every job, `concurrency` that cancels stale runs for pull requests only, third-party actions pinned by commit SHA, and no untrusted input (`github.event.*`, `inputs.*`) inside `run:`; pass it through `env:`.
+3. Write it with `permissions: contents: read`, `timeout-minutes` on every job, `concurrency` that cancels stale runs for pull requests only, every action, first-party too, pinned by commit SHA, and no untrusted input (`github.event.*`, `inputs.*`) inside `run:`; pass it through `env:`.
 4. Run the gate and the workflow checker. Fix findings; do not add exceptions to pass.
-5. Trial it before it can hurt the default branch: run it by manual dispatch from a scratch branch and read the log tail. `schedule` and `workflow_run` triggers read the default branch, so they cannot be tried there: say so, and watch the first real run once.
+5. Trial it before it can hurt the default branch: a workflow already on the default branch with a manual dispatch trigger can be dispatched against a scratch branch; read the log tail. A new workflow file cannot be dispatched until it is on the default branch, and `schedule` and `workflow_run` triggers read the default branch: try the steps through a temporary pull request trigger, or say they were not tried and watch the first real run once.
 6. Write the back-out step. If the workflow is copied into other repositories, check each copy on a scratch clone first.
 
 ## Tokens and runners

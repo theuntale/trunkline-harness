@@ -8,19 +8,34 @@ Consequences you should keep: read what your agent wrote; run it first in a thro
 
 ## Threats the harness addresses
 
-| Threat | Mitigation |
+Each control has a strength. Do not read a weaker one as a guarantee.
+
+| Strength | Means |
 |---|---|
-| Agent pushes broken code or secrets | gate + push hook with tree stamp, secrets scan before the push and again in CI, secret-file deny rules; a pushed secret is rotated, not just removed |
-| Agent rewrites history | force-push deny, main guard opens an alert on a forced push or merge commit |
-| Agent weakens tests to go green | test-weakening guard, `Tests-Weakened:` needed to override |
-| Runaway sessions burning money | call and context budget, hard block at 200, daily report of runaways |
-| Agents waiting or polling forever | deny list for watch, long sleep and repeat waits |
-| Prompt injection through PR text, issues, files | agents treat fetched content as data; issues become backlog rows only on the owner's label ([04](04-task-factory.md#intake)); workflows never put untrusted expressions in `run:`; AI actions gate on author association; fork events never reach self-hosted runners |
-| Supply chain of CI | third-party actions pinned to a commit SHA; downloaded tools pinned by version and sha256; no version-bump bot PRs |
-| Self-hosted runner compromise | no fork-event jobs, private repos only, no write permissions by default, job timeouts |
-| Private data leaking into public artifacts | private-terms scan (list kept outside the repo), history never published, export by allowlist |
-| Skill drift or tampering | skills synced from one place, copies verified by `--check`, edits to copies denied |
-| Telemetry privacy | usage log holds counts, names and the fields listed in [07](07-skills-system.md#usage-tracking), never prompts, code or paths; failure signatures are normalised (strings, secrets, URLs, paths, hashes, numbers stripped) |
+| prose | an instruction to the agent; nothing checks it |
+| warns | says so and lets it happen |
+| detects | notices after the fact |
+| blocks | the action fails; a local hook blocks only in sessions that load hooks |
+| recovers | undoes it automatically |
+
+| Threat | Control: strength |
+|---|---|
+| Agent pushes broken code | push hook with tree stamp: blocks. CI on `main`: detects. Automatic revert, where on, squash-merged PRs only: recovers |
+| Agent pushes a secret | scan in the gate: blocks. Scan in CI: detects; a pushed secret is rotated, not just removed. Secret-file deny rules: blocks |
+| Agent rewrites history | force-push deny: blocks. Main guard alert on a forced push or merge commit: detects |
+| Agent weakens tests to go green | test-weakening guard: warns by default, blocks in `fail` mode (override with `Tests-Weakened:`) |
+| Runaway sessions burning money | budget reminders: warns. Hard block at 200 calls: blocks. Daily runaway report: detects |
+| Agents waiting or polling forever | deny list for watch, long sleep and repeat waits: blocks |
+| Prompt injection through PR text, issues, files | fetched content is data: prose. Issues become backlog rows only on the owner's label ([04](04-task-factory.md#intake)): blocks. No untrusted expressions in `run:` and author gating of AI actions, where the workflow checker is on: blocks |
+| Supply chain of CI | actions pinned to a commit SHA, checked by the workflow checker: blocks. Tools pinned by version and sha256, no version-bump bot PRs: prose |
+| Self-hosted runner compromise | no fork-event jobs, private repos only: prose and repository settings. Read-only permissions and job timeouts, checked: blocks |
+| Private data leaking into public artifacts | private-terms scan of the export (list kept outside the repo), export by allowlist, history never published: blocks. In the gate it warns unless set to `fail` |
+| Skill drift or tampering | copies verified by `--check` in CI: detects. Deny rules on edits of copies: blocks |
+| Telemetry privacy | the usage log writes only counts, names and the fields in [07](07-skills-system.md#usage-tracking), never prompts, code or paths; failure signatures are normalised: by construction of the code you review |
+
+## Independent acceptance
+
+Advice, not something we run. A green CI does not prove the requirement is met: the agent that wrote the code also wrote its tests. For authentication, authorisation, data migrations, infrastructure as code, CI and secret handling, have acceptance checked by someone who did not write the change: the owner, or a fresh session that gets only the requirement and the result, not the author's reasoning. Its verdict is separate from CI and is given before the merge.
 
 ## Tokens for automation
 
@@ -30,6 +45,7 @@ Automerge, revert and the queue must start CI after their own pushes, which the 
 |---|---|---|
 | automerge, branch update, revert PR | Contents and Pull requests: write; Workflows: write if a PR may change workflow files | that one |
 | rerun of failed jobs | Actions: write | that one |
+| close (marks rows done) | Contents: write; Actions: read | that one |
 | alert issues, labels | Issues: write | that one |
 | intake, owner digest | Contents and Issues: write | every project |
 | nightly sync | Contents and Pull requests: write; Workflows: write for managed workflows | every project |
@@ -39,9 +55,9 @@ Keep the per-repository token separate from the central one: the central token r
 ## What it does not do
 
 - It does not make agent output correct; it makes wrong output cheap to catch and cheap to undo.
-- It is not a sandbox. Hooks run with the user's rights; a determined or compromised agent can edit its own settings unless the platform's managed settings protect them. The gate, the hook scripts, the workflows and `skills.txt` are files the agent can commit, so a change to them can switch a guard off: treat it as a risk change and let `verify` in CI flag it. Use OS-level isolation for untrusted work.
+- It is not a sandbox. Hooks run with the user's rights; a determined or compromised agent can edit its own settings unless the platform's managed settings protect them. The gate, the hook scripts, the workflows and `skills.txt` are files the agent can commit, so a change to them can switch a guard off: treat it as a risk change and let `verify` in CI flag it, and see [the agent changing its own checks](03-gate-and-hooks.md#when-the-agent-changes-its-own-checks). Use OS-level isolation for untrusted work.
 - Hookless sessions (multi-repo cloud threads) skip local hooks; CI re-checks the rules, so the real gate is CI.
-- Branch protection may be unavailable on a plan; the main guard is an after-the-fact alert, not prevention.
+- Branch protection and rulesets depend on the plan and repository visibility ([03](03-gate-and-hooks.md#when-the-agent-changes-its-own-checks)). Without them the main guard is an after-the-fact alert, not prevention.
 
 ## Rules for the public export
 

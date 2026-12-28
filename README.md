@@ -31,6 +31,7 @@ Poor fit: large teams that need human code review on every change, strict compli
 | [09 Adopting with an agent](docs/09-adopting-with-an-agent.md) | build order, prompts to give your agent, acceptance tests for the result |
 | [10 Security model](docs/10-security-model.md) | threats, what the harness guards, what it cannot |
 | [11 Metrics](docs/11-metrics.md) | KPIs, rework, digest, dashboard |
+| [12 Conformance](docs/12-conformance.md) | what a working harness must do, how to test it, what to look at from outside |
 | [Article: three weeks of agents running a pipeline](docs/articles/01-agents-ran-my-pipeline.md) | the numbers behind the harness, with the period and the method of each |
 | [Article: what an agent harness is, in plain words](docs/articles/02-the-shape-of-an-agent-harness.md) | the parts of a harness, told as a restaurant kitchen |
 | [Article: one change, start to finish](docs/articles/03-life-of-one-change.md) | the route of one task, and what each step prevents |

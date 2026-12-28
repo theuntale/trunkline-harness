@@ -12,7 +12,7 @@ The next session has none of your context and may run on another machine. Write 
 
 ## Steps
 1. Save the work first: commit and push, or say exactly what is not saved. Uncommitted work in a temporary machine is lost.
-2. Write one file at the project's fixed handoff path, replacing the previous one. Never a temporary directory.
+2. Write one file per task in the project's handoff folder, `handoffs/<task ID>.md` (a short topic name if there is no ID), replacing only that task's previous file, so parallel sessions do not overwrite each other. Never a temporary directory.
 3. Put the path in your reply. Facts that outlive the task go to project memory or a doc as well.
 
 ## Content (about 60 lines, link instead of copying)
