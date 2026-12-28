@@ -51,7 +51,7 @@ owner: goals, order, daily cap
 
 - **Project repos**: the products. Each carries a managed block in `CLAUDE.md`, a settings file with hooks, the harness scripts, synced skill copies, a backlog and a `skills.txt` configuration file.
 - **Central skills repo**: the single source of truth for skills, the standard, the harness scripts and the sync tool. Projects never edit their copies; fixes happen centrally and flow out by sync.
-- **Public repo (this one)**: documentation only, exported by hand from the central repo's docs after a private-term scan.
+- **Public repo (this one)**: documentation and process skills as text, exported by hand from the central repo's docs after a private-term scan.
 
 ## Configuration surface
 

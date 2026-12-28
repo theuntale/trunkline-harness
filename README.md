@@ -2,7 +2,7 @@
 
 A written description of a **harness for working with coding agents**: how a solo developer with several repositories lets agents do the work while the human only decides.
 
-**This repository contains no code and nothing to run.** It is documentation (the only non-text files are a few SVG pictures with CSS animation and no scripts): the processes, the rules, the data formats and the wiring between skills, tasks, CI and metrics. If you want to use it, point your own coding agent at these documents and let it write the scripts for your stack (see [adopting-with-an-agent](docs/09-adopting-with-an-agent.md)). You read what it wrote before you run it; the [security model](docs/10-security-model.md) explains why this is the safer way to take a harness.
+**This repository contains no code and nothing to run.** It is documentation and agent skills, all of it text (plus a few SVG pictures with CSS animation and no scripts, and two small JSON manifests that only list the skills): the processes, the rules, the data formats and the wiring between skills, tasks, CI and metrics. The [process skills](plugins/harness-core/skills) can be installed as they are. For the mechanics (gate, task factory, hooks), point your own coding agent at these documents and let it write the scripts for your stack (see [adopting-with-an-agent](docs/09-adopting-with-an-agent.md)). You read what it wrote before you run it; the [security model](docs/10-security-model.md) explains why this is the safer way to take a harness.
 
 > Created by [Anatolii Zhloba](https://github.com/theuntale) ([LinkedIn](https://www.linkedin.com/in/theuntale)). Personal project, best effort. No response time is promised. Not affiliated with any employer. Licence: Apache-2.0.
 
@@ -39,6 +39,21 @@ Poor fit: large teams that need human code review on every change, strict compli
 | [Templates](templates/) | `CLAUDE.md` block, task row and file, handoff, dispatcher stub |
 | [Changelog](CHANGELOG.md) | what changed in each version |
 
+## Install the skills
+
+Eight process skills in one plugin, `harness-core`. They are instructions for an agent, not programs. Read them before you install: a skill changes what your agent does.
+
+In Claude Code:
+
+```
+/plugin marketplace add theuntale/trunkline-harness
+/plugin install harness-core@trunkline-harness
+```
+
+Or copy the folders you want from [plugins/harness-core/skills](plugins/harness-core/skills) into your project's `.claude/skills/`. Several skills expect a gate command, a backlog or a CI verdict in your project; each says what to do when one is missing. What each skill does: [08](docs/08-skills-catalog.md).
+
+Related repositories: [scriptless-devops-skills](https://github.com/theuntale/scriptless-devops-skills) (debugging, verification, review, documentation, DevOps and security) and [trunkline-harness-inspector](https://github.com/theuntale/trunkline-harness-inspector) (a read-only review of an agent setup).
+
 ## Try it on an existing repository
 
 Start read-only. Nothing below changes your repository until step 2, and every step is one commit you can revert.
@@ -60,6 +75,6 @@ Apache-2.0, see `LICENSE` and `NOTICE`.
 
 ## Pictures
 
-The animated pictures in [docs/articles/img](docs/articles/img) are SVG files with CSS animation only: no scripts, no external references. They were made with AI and carry an embedded Content Credentials (C2PA) block that says so. It is left in on purpose and is not hidden.
+The animated pictures in [docs/articles/img](docs/articles/img) are SVG files with CSS animation only: no scripts, no external references. They were made with AI and, except `05-shift-limit.svg`, carry an embedded Content Credentials (C2PA) block that says so. It is left in on purpose and is not hidden. The fifth picture was edited by hand afterwards, so its block no longer matched the file and was removed.
 
 <sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+Proposed as 1.1.0.
+
+- Skills: eight process skills as text in `plugins/harness-core`, installable through a plugin marketplace file. The catalog links them.
+- Templates: two subagent definitions (search and blind judge); the rules block gained the obstacle, lesson, long-job, skill-per-task and release-tag rules.
+- Context limits of the budget hook: reminder at 200k tokens, hand off at 266k.
+
 - Workflow: the same obstacle met twice is fixed at its cause, not worked around again.
 
 ## 1.0.1

@@ -75,7 +75,7 @@ Decide these once and test each.
 
 | Hook | Event | Does | Blocking? |
 |---|---|---|---|
-| budget | `PostToolUse` | counts model calls and context size from the transcript increment; at 60 calls or 120k context adds a reminder to the model and a message to the user; at 100 calls or 160k says hand off now; repeats every 40 calls | never |
+| budget | `PostToolUse` | counts model calls and context size from the transcript increment; at 60 calls or 200k context adds a reminder to the model and a message to the user; at 100 calls or 266k says hand off now; repeats every 40 calls | never |
 | budget gate | `PreToolUse` | from 200 calls denies every tool except `git` and the harness scripts, tells the model to write a handoff and end; the handoff is written through a harness subcommand (for example `gate handoff`) or by allowing writes to that one file; subagents are not blocked | yes |
 | stuck signal | `PostToolUse`, `PostToolUseFailure` | a pure counter over results (see below); warns the model, never blocks | warn only |
 | usage log | `PostToolUse` (Skill), `UserPromptExpansion`, failures, `SessionEnd` | appends skill events to a local JSONL; never prompts, arguments, output or paths | async |

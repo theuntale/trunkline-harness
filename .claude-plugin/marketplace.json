@@ -1,0 +1,14 @@
+{
+  "name": "trunkline-harness",
+  "owner": {
+    "name": "TheUntale"
+  },
+  "description": "Process skills from the trunkline harness. Text only, nothing to run.",
+  "plugins": [
+    {
+      "name": "harness-core",
+      "source": "./plugins/harness-core",
+      "description": "Process skills the harness needs: task factory, engineering standard, CI workflow changes, long jobs, handoff, process awareness, session retro, skill improvement"
+    }
+  ]
+}

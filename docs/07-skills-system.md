@@ -1,5 +1,7 @@
 # 07 Skills system
 
+This repository publishes its core process skills in [plugins/harness-core](../plugins/harness-core/skills) with a marketplace file, so they install as a plugin.
+
 ## Layout
 
 One **central skills repository** is the single source of truth.

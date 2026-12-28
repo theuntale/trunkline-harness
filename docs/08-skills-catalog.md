@@ -1,27 +1,27 @@
 # 08 Skills and agents catalog
 
-What exists, grouped by purpose, and the task it serves. Skill bodies are not published here: they are tuned to the owner's stack and your agent will write its own from this description (see [09](09-adopting-with-an-agent.md)). Each entry gives the trigger, the contract and what it must **not** do.
+What exists, grouped by purpose, and the task it serves. The core process skills are published as text in [plugins/harness-core/skills](../plugins/harness-core/skills), rewritten in general terms; the linked names below are those. Others live in [scriptless-devops-skills](https://github.com/theuntale/scriptless-devops-skills) or [trunkline-harness-inspector](https://github.com/theuntale/trunkline-harness-inspector). The rest are described only: your agent can write its own from the description (see [09](09-adopting-with-an-agent.md)). Each entry gives the trigger and the contract.
 
 ## A. Process skills (the core, adopt first)
 
 | Skill | Trigger | Contract |
 |---|---|---|
-| engineering-standard | unsure how to commit, push, review, set up CI or lint; starting a project | flow of one change, commit format, risk changes, review levels, CI rules, per-language code profiles, long jobs, branch hygiene. Detail lives in `references/`, the short rules in the managed block |
-| dev-factory | taking a backlog task by ID, dispatching, closing a thread, writing a row, cutting a tag | worker protocol, task row contract, dispatcher, morning review, release policy |
-| handoff | budget warning, ~100 calls, before `/clear`, switching threads | one file at a fixed path, up to ~60 lines: goal, state, decisions, dead ends, next steps with exact commands, open questions; written after pushing work |
-| session-retro | a failure, rework, wrong skill or repeated manual step | one lesson, routed to its owner (skill, `CLAUDE.md` line, lessons file, decision record, test), written as a rule with "do instead", evidence and confidence |
-| skill-improvement | review or trim skills, after a problem mark | the loop in [07](07-skills-system.md) |
-| systematic-debugging | a bug or failing test, before proposing a fix | reproduce, hypotheses ranked by likelihood, diagnostics, root cause before fix |
-| verification-before-completion | before saying done, committing or opening a PR | run the verification commands and read the output first; evidence before assertions |
-| review-checklist | review of a risk change or a whole repo | does it do what the task says, correctness, tests, project rules, risk areas, security, docs, over-engineering, cost; severity scale; whole-repo review modes R0/R1/R2 with a scope script that skips when nothing is new |
+| [engineering-standard](../plugins/harness-core/skills/engineering-standard/SKILL.md) | unsure how to commit, push, review, set up CI or lint; starting a project | flow of one change, commit format, risk changes, review levels, CI rules, per-language code profiles, long jobs, branch hygiene. Detail lives in `references/`, the short rules in the managed block |
+| [dev-factory](../plugins/harness-core/skills/dev-factory/SKILL.md) | taking a backlog task by ID, dispatching, closing a thread, writing a row, cutting a tag | worker protocol, task row contract, dispatcher, morning review, release policy |
+| [handoff](../plugins/harness-core/skills/handoff/SKILL.md) | budget warning, ~100 calls, before `/clear`, switching threads | one file at a fixed path, up to ~60 lines: goal, state, decisions, dead ends, next steps with exact commands, open questions; written after pushing work |
+| [session-retro](../plugins/harness-core/skills/session-retro/SKILL.md) | a failure, rework, wrong skill or repeated manual step | one lesson, routed to its owner (skill, `CLAUDE.md` line, lessons file, decision record, test), written as a rule with "do instead", evidence and confidence |
+| [skill-improvement](../plugins/harness-core/skills/skill-improvement/SKILL.md) | review or trim skills, after a problem mark | the loop in [07](07-skills-system.md) |
+| [systematic-debugging](https://github.com/theuntale/scriptless-devops-skills/tree/main/plugins/core-craft/skills/systematic-debugging) | a bug or failing test, before proposing a fix | reproduce, hypotheses ranked by likelihood, diagnostics, root cause before fix |
+| [verification-before-completion](https://github.com/theuntale/scriptless-devops-skills/tree/main/plugins/core-craft/skills/verification-before-completion) | before saying done, committing or opening a PR | run the verification commands and read the output first; evidence before assertions |
+| [review-checklist](https://github.com/theuntale/scriptless-devops-skills/tree/main/plugins/core-craft/skills/review-checklist) | review of a risk change or a whole repo | does it do what the task says, correctness, tests, project rules, risk areas, security, docs, over-engineering, cost; severity scale; whole-repo review modes R0/R1/R2 with a scope script that skips when nothing is new |
 | security-audit | audit of a repo or risky diff | threat model, scanner pass, manual review of trust boundaries, triage, report with severity |
 | architecture-decision-records | a significant technical decision | decision record with status, context, options, consequences |
 | grill-me | a plan or design to stress-test before commitment | relentless questioning until each branch of the decision tree is resolved |
-| documentation | writing READMEs, runbooks, API docs | audience first, one authoritative doc per topic, link instead of duplicate |
+| [documentation](https://github.com/theuntale/scriptless-devops-skills/tree/main/plugins/core-craft/skills/documentation) | writing READMEs, runbooks, API docs | audience first, one authoritative doc per topic, link instead of duplicate |
 | llm-evaluation | measuring prompt or model quality | eval sets, automated metrics, LLM-as-judge with blind order, regression baselines |
 | mcp-builder | building an MCP server | tool design, error messages, pagination, tests |
-| process-awareness | the stuck signal fired, two facts contradict, a step is risky or hard to undo | stop and check your own explanation: facts with proof, what would disprove your version, who depends on the change, three ways it breaks, then go on, change, revert or ask |
-| ci-workflows | adding or editing a CI workflow or runner label | naming, shell per runner group, tokens, concurrency, a trial before `main`, how a change reaches projects |
+| [process-awareness](../plugins/harness-core/skills/process-awareness/SKILL.md) | the stuck signal fired, two facts contradict, a step is risky or hard to undo | stop and check your own explanation: facts with proof, what would disprove your version, who depends on the change, three ways it breaks, then go on, change, revert or ask |
+| [ci-workflows](../plugins/harness-core/skills/ci-workflows/SKILL.md) | adding or editing a CI workflow or runner label | naming, shell per runner group, tokens, concurrency, a trial before `main`, how a change reaches projects |
 | incident-postmortem | red `main`, an alert issue, a stuck runner, a failed sync | triage in order, cause, fix, and one lasting change |
 | product-brief | an idea or request that will become several backlog rows | one page: problem, user, outcome, measure, non-goals; then rows with testable acceptance |
 | owner-review | the owner asks what waits for them | one short list, most unblocking first, with a recommended answer each; answers go back as row statuses |
@@ -32,7 +32,7 @@ Skill names are examples; your agent picks its own. Skills added since the first
 
 ## B. Long-job skill (heavy local compute)
 
-`long-jobs`: batch the work into one job, submit, post id and collect brief, end; collect in a fresh short session; failed or hung means write the cause, resubmit once smaller, second failure goes to the owner. Covers media generation, renders, benchmarks, sweeps.
+[long-jobs](../plugins/harness-core/skills/long-jobs/SKILL.md): batch the work into one job, submit, post id and collect brief, end; collect in a fresh short session; failed or hung means write the cause, resubmit once smaller, second failure goes to the owner. Covers media generation, renders, benchmarks, sweeps.
 
 ## C. Domain skills (pattern, not content)
 
@@ -47,7 +47,7 @@ Domain skills turn a craft into rules the agent can follow. Pattern: **craft rul
 | Web and GUI | anti-"AI look" design rules; redesign of an existing screen; motion design, performance and review; component framework patterns; browser-driven testing |
 | Channel or brand | one skill that owns a brand's colours, fonts, titles, descriptions and promotion, plus a retro skill that turns published results into lessons |
 
-This repository ships no skill bodies and no third-party text. If you adopt a third-party skill in one of these families, check its licence allows your use, keep its notice, list it in your own `NOTICE`, and treat it like any other skill: review it, budget its size, sync it.
+Domain skills are not published here, and this repository holds no third-party text. If you adopt a third-party skill in one of these families, check its licence allows your use, keep its notice, list it in your own `NOTICE`, and treat it like any other skill: review it, budget its size, sync it.
 
 ## D. Subagents
 
@@ -64,6 +64,8 @@ Rule: an agent exists only if it gives one of three things: **isolation** (reads
 Mechanical guard (agents check): front matter has name (equal to the file name), description, model and tools; model is the cheap or default one unless the file carries `# opus: <reason>`; read-only agents have no Edit, Write or notebook tools. Subagents never push, open PRs or edit the backlog; the main thread does. Factory runs use no subagents.
 
 Not built, on purpose: a log-triage agent (shell output is 2-4 % of cost), reviewer agents that duplicate a skill, an agent per repo directory.
+
+Ready-made definitions of the two shared ones: [Explore](../templates/agents/Explore.md), [judge](../templates/agents/judge.md).
 
 ## E. Wiring skills to tasks
 

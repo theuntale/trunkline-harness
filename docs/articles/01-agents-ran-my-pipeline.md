@@ -77,7 +77,7 @@ My test machines are my own PCs. That is fine for private repositories and a bad
 
 ## What is in this repository
 
-Documents only (plus a few animated SVG pictures, no scripts): the workflow, the check and hooks, the task queue, the CI standard, usage accounting, the skills system, a security model and metric definitions, plus templates. There is nothing to run. Give the documents to your own coding agent, let it write the scripts for your stack, and read them before you run them. A short path to try this on an existing repository is in the [README](../../README.md#try-it-on-an-existing-repository).
+Documents and process skills as text (plus a few animated SVG pictures, no scripts): the workflow, the check and hooks, the task queue, the CI standard, usage accounting, the skills system, a security model and metric definitions, plus templates. There is nothing to run. Give the documents to your own coding agent, let it write the scripts for your stack, and read them before you run them. A short path to try this on an existing repository is in the [README](../../README.md#try-it-on-an-existing-repository).
 
 ## Takeaways
 

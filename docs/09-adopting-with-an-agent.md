@@ -1,6 +1,6 @@
 # 09 Adopting with an agent
 
-There is no installer and no code to download. You give these documents to your own coding agent, it writes the scripts for your stack, and you review them before anything runs. Treat the output as untrusted code until read.
+There is no installer and no code to download. The process skills can be installed as text (see the [README](../README.md#install-the-skills)). For everything that runs, you give these documents to your own coding agent, it writes the scripts for your stack, and you review them before anything runs. Treat the output as untrusted code until read.
 
 ## Build order (each step is useful alone)
 
@@ -34,7 +34,7 @@ Replace the bracketed parts. One prompt per session, review the diff, run its te
 
 **Budget hook.** "Read docs/06-token-economy.md. Write the PostToolUse and PreToolUse budget hooks reading the session transcript incrementally. Swallow every internal error (a hook must never break a session). Tests for each threshold and for the allowed-tools list past the block."
 
-**Skill.** "Read docs/07 and docs/08, entry [skill]. Write SKILL.md under 5 KB with a description up to 500 characters in third person. First write 3 realistic tasks plus one should-not-trigger prompt and note where you fail without the skill; keep only what fixes those failures."
+**Skill** (for one that is not published, or to adapt one that is). "Read docs/07 and docs/08, entry [skill]. Write SKILL.md under 5 KB with a description up to 500 characters in third person. First write 3 realistic tasks plus one should-not-trigger prompt and note where you fail without the skill; keep only what fixes those failures."
 
 ## Acceptance tests for the whole adoption
 

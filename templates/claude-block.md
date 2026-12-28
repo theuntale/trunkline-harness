@@ -12,6 +12,11 @@
 - Tokens: one task per thread. Hand off at about 100 tool calls (warn at 60, block at 200). Cheap model by default, the expensive one only for design or after two failed tries.
 - Subagents only to isolate a big read, to get a blind second look, or for parallel work on disjoint paths. They never push.
 - Skills are copies of a central skill repository, never edited in a project. A wrong skill is marked, then fixed centrally.
+- Whoever starts a task names one to three skills for it; the session loads them before work, or says in one line why none fits.
+- Anything longer than a few minutes: one batched job, submit, note how to collect, end; collect in a fresh session.
+- The same obstacle a second time: find its cause and fix it, or hand it to a separate task. Do not work around it again.
+- End the report with at most three lesson lines; a repeated or costly one becomes a test, rule or skill change.
+- A release tag goes on a green main commit and is never moved or deleted.
 
 <!-- trunkline-standard:end -->
 

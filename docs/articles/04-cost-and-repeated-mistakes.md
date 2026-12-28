@@ -23,7 +23,7 @@ An agent that loses its way can run for hours. So the harness counts steps.
 
 ![A bar from 0 to 200 calls. At 60 calls the session gets a reminder to finish the step. At 100 it is told to hand off now. At 200 every tool except git and the notes file is locked.](img/05-shift-limit.svg)
 
-The same limits apply to the size of the context: a reminder at 120k tokens, "hand over now" at 160k.
+The same limits apply to the size of the context: a reminder at 200k tokens, "hand over now" at 266k.
 
 Handing over means writing a short note: the goal, what is done, what was tried and failed, and exactly what to do next. A fresh session starts from that note and not from the long chat history. One task per session, and a new session for the next one.
 
