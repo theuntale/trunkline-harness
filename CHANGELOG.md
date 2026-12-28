@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Workflow: the same obstacle met twice is fixed at its cause, not worked around again.
+
 ## 1.0.1
 
 - Gate: a dirty working tree fails the check; a defaults table for the push hook (input and output, what counts as a push to `main`, patch-id, stamp, secret files); missing-script and timeout behaviour of hooks; secrets scan step; definitions of `risk` and `verify`.

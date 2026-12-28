@@ -64,4 +64,6 @@ At about 100 tool calls, or on the budget warning: push or commit the green slic
 
 After a failure, rework, wrong skill or repeated manual step, one real lesson becomes one small committed change in the place that owns it: a test or lint rule beats a `CLAUDE.md` line, which beats a skill paragraph. A lesson without a concrete "do instead" is not saved.
 
+**Same obstacle twice.** A failure, limit or broken check met for the first time may be worked around, but the report names it. The second time, find the cause at once and fix it, or hand it to a separate task; do not work around it again.
+
 <sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>
