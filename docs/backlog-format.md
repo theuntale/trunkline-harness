@@ -19,13 +19,13 @@ Exactly these paths and one line each. Dashboard and factory find the backlog on
 |---|---|---|---|---|---|---|
 | PX-22 | Render manifest ... | other-repo#PX-1, PX-20..PX-21 | P2 | auto | todo | Test: ... / `command` / `tasks/PX-22.md` |
 ```
-- Columns are found by header name. Required: `ID`, `Task`, `Depends`, `Tag`, `Status`. `Priority` and `Acceptance` (or `Details`) are recommended; other columns are allowed.
+- Columns are found by header name. Required: `ID`, `Task`, `Depends`, `Tag`, `Status`. `Priority` and `Acceptance` (or `Details`) are recommended; other columns are allowed. A table without them is valid: an `auto` row then names its task file, for example in the `Task` cell, and the acceptance lives there.
 - **ID**: `PREFIX-N` (`PX-20`, series `SEC-2`, intake `PX-I12`, phase style `T1.3`). Never renumbered or reused; task commits carry it as the Conventional Commit scope.
 - **Depends**: `—`/empty, local IDs, ranges `PX-20..PX-23`, other repos `repo#ID`.
 - **Priority**: empty (= P5) or `P0`..`P9`; `next` takes the lowest, then queue order.
 - **Tag**: `auto`, `auto+local`, `auto+local+gpu`, `mech`, `design`, `batch`, `needs-owner` (👤: only the owner decides or does it).
 - **Status** starts with `todo`, `in-progress`, `blocked`, `done` or `reverted`; details go in brackets: `done (abc1234, CI green)`, `blocked (reason)`, `todo (slice 1 done: ...)`. Not done until the status starts with `done` or the ID is in the archive.
-- **Acceptance** of every open `auto` row names a test, a `command` or a PASS verdict (`factory lint`).
+- **Acceptance** of every open `auto` row (its cell or its task file) names a test, a `command` or a PASS verdict (`factory lint`).
 - Archive rows: any table with `ID` and `Task` columns (extra: commit, date).
 
 ## Not allowed

@@ -29,9 +29,9 @@ All are subcommands of one stdlib script, `factory`. Verdict lines are fixed so 
 | `next [--executor ...]` | first `todo` task of an allowed class whose deps are done, with `model=<m>`; `NEXT: none` |
 | `claim <ID> --by <thread>` | pushes a status-only commit marked `[skip ci]` to `main` before work: `CLAIM: OK`; second taker gets `TAKEN`; second claim in a session gets `REFUSED one task per session` |
 | `sync` | fetch + rebase; a conflict confined to backlog rows keeps the local row and re-applies the claims on main; any other conflict aborts |
-| `release <ID>` / `--stale` | back to `todo` (dead thread); stale = older than `claim-ttl` (6 h); `--stale` writes only with `--apply` |
+| `release <ID>` / `--stale` | back to `todo` (dead thread); stale = older than `claim-ttl` (6 h). `--stale` frees only undelivered work ([below](#stale-claims)) |
 | `fail <ID>` | count one failed try; the third blocks the row ([retry limit](#retry-limit)) |
-| `pause <ID> --remaining "..."` | usage limit hit: push the green slice, record what is left |
+| `pause <ID> --remaining "..."` | usage limit hit: record what is left first, then push the green slice |
 | `ci [sha] [--wait]` | [verdict](#ci-verdict) over **every** push workflow of the commit: exit 0, 1 or 2. `--wait` blocks silently for the p90 recorded duration x1.25+1, capped by `ci-max-wait` (default 9 min); a superseded cancelled run on a collapsed main sha reports the batch run |
 | `lint [--changed]` | acceptance lint for open `auto` rows |
 | `format` | BF-v1 check |
@@ -47,13 +47,17 @@ All are subcommands of one stdlib script, `factory`. Verdict lines are fixed so 
 | `todo` | `in-progress` | `claim` | taken |
 | `in-progress` | `in-progress` | pull request open, or CI pending | kept |
 | `in-progress` | `done` | `close`, all [conditions](#close) hold | ends |
-| `in-progress` | `todo` | `release`; a stale claim; `pause` after a finished slice (`todo (slice 1 done: ...)`) | ends |
+| `in-progress` | `todo` | `release`; a stale claim with nothing delivered; `pause` after a finished slice (`todo (slice 1 done: ...)`) | ends |
 | `in-progress` | `blocked` | owner decision needed; third failed try | ends |
 | `in-progress` | `reverted` | the worker took its own change back | ends |
 | `blocked` | `todo` | the owner answered or removed the blocker | none |
 | `reverted` | `todo` | the owner or coordinator decides to retry; `fails` is kept | none |
 
-`done` is final: a later revert or defect is a new row. A row with an open pull request holds a `wip` slot; a row whose commit is on `main` and only waits for CI does not. Recommendation: do not release such rows as stale, their work is already delivered.
+`done` is final: a later revert or defect is a new row. A row with an open pull request holds a `wip` slot; a row whose commit is on `main` and only waits for CI does not.
+
+### Stale claims
+
+`release --stale` frees a claim only when nothing was delivered. It keeps and lists a row that has a commit on `main` since the claim (unless reverted) or an open pull request that names it in the title or a `Task:` line. When `main` or GitHub cannot be read, it releases nothing. With `dispatch: off` written in the settings it only lists; `release <ID>` still frees one row by hand.
 
 ### CI verdict
 
@@ -67,7 +71,7 @@ All are subcommands of one stdlib script, `factory`. Verdict lines are fixed so 
 | blocked (jobs never got a runner: quota or billing, not your code) | 2 | no |
 | unknown (API not readable) | 2 | no |
 
-The absence of a run is never success. A run can be missing because the filter skipped it, because it is not registered yet, because the workflow is disabled or waits for approval. Only the first is "not applicable", and only when the tool can show it from the filters and the changed paths. That proof is a recommendation: ours reports no run as pending. Ours also judges the runs it finds, and warns when a push workflow without a path filter has none.
+The absence of a run is never success. A run can be missing because the filter skipped it, because it is not registered yet, because the workflow is disabled or waits for approval. Only the first is "not applicable", and only when the tool can show it from the filters and the changed paths. That proof is a recommendation: ours reports no run as pending. Ours judges the runs it finds, and warns, in the verdict and again at close, when a push workflow without a path filter has none. The warning does not block.
 
 A session makes one blocking `--wait` call per pushed sha and at most two per task: one for the change, one for the fix. The push that reverts gets none; the close job and the red-`main` alert watch it.
 
@@ -88,22 +92,32 @@ Being an ancestor of a green commit is not enough: a reverted commit stays an an
 | squash merge | the squashed commit carries the task ID; branch shas are not on `main` and are not used |
 | several commits of one task | all must still stand; if one is reverted, the row stays open until it is fixed forward |
 | fix forward after a red commit | a later green `main` closes the row |
-| partial work | pause the row before ending; a paused row does not close, whatever CI says |
+| partial work | pause the row, then push the slice; a paused row does not close, whatever CI says (unless a commit names it in a `Closes:` trailer). In the other order a green CI can close the row first |
 | part of a change removed by hand | not detected from history; the worker marks the row `reverted` or pauses it |
 
 ### Claim lock
 
 The `in-progress` status is the first commit on `main`. Because the push is the lock, two dispatchers cannot start the same task and no database is needed. `wip: N` caps claimed rows at once (default 1: trunk), `cap: N` caps claims per UTC day (default 4).
 
-A claim commit goes to `main` without CI, so it has a contract: only backlog files change, and only the status of one row. Build it that way (the latest `main` plus that one edit, never the working tree); ours does. Recommendation: check that diff again before the push and in CI, and refuse `[skip ci]` on any commit that changes something else. Ours only warns before the push when a `[skip ci]` commit changes code or CI files, and opens an issue for one that reached `main`.
+### Commits that skip CI
+
+Some bookkeeping goes to `main` marked `[skip ci]`. Each kind has its own contract:
+
+| Commit | May change |
+|---|---|
+| status (`claim`, `release`, `pause`, `fail`, `close`) | backlog files only, and only the status of one row |
+| intake | one new row with a new ID, and its new task file; no existing row |
+| tidy | changelog fragments folded into the changelog, done rows moved to the archive unchanged |
+
+Build each from the latest `main` plus that one edit, never from the working tree. Such a push starts no workflow, so nothing checks it at that moment. Ours has two looks, both for code, CI and harness files only: the gate warns before the push, and the alert job, when a later CI run of `main` finishes, reads the newest 20 commits and opens an issue for a marked one. That second look can miss a commit (no later run, or `main` has moved on by then), and neither look compares a commit with its contract. Recommendation: check the contract before the push, and let a scheduled job read every marked commit since its last pass.
 
 ### Stale worker
 
-The claim lock stops a second start, not a late finish: worker A hangs, its claim goes stale, worker B takes the row, then A wakes up and pushes. Let the claim note carry a session ID, and before every push and `close` fetch `main` and compare: the row must still be `in-progress` under your ID. If it is not, stop: no push, no close, report what you have. Ours is narrower: it compares the claim before a push and warns (it can be set to refuse); `close` does not compare. A check followed by a push leaves a short window; the non-fast-forward refusal and a rebase that shows the changed row cover most of it.
+The claim lock stops a second start, not a late finish: worker A hangs, its claim goes stale, worker B takes the row, then A wakes up and pushes. Let the claim note carry a session ID, and before every push and `close` fetch `main` and compare: the row must still be `in-progress` under your ID. If it is not, stop: no push, no close, report what you have. The one exception is what you push right after your own `pause`: the slice and the handoff file. Ours is narrower: it compares the claim before a push and warns (it can be set to refuse); `close` does not compare. A check followed by a push leaves a short window; the non-fast-forward refusal and a rebase that shows the changed row cover most of it.
 
 ### Retry limit
 
-A task that keeps failing must not return to the queue forever. The row status carries `fails: N`, which `claim`, `release` and `pause` keep and `close` clears. `close` counts a red CI of the task's own commit, once per commit; `fail <ID>` counts a worker that gives up or a change that was reverted. After two failures the next session gets the strong model; the third sets the row `blocked (<reason>)` for the owner. A pause and a stale release are not counted; ours also names a row claimed three or more times without finishing, as a warning. Recommendation: do not call `fail` for a revert whose red commits `close` already counted, or one bad session uses up all three tries. Recommendation: count a stale release too, or a task that kills its session is retried without limit.
+A task that keeps failing must not return to the queue forever. The row status carries `fails: N`, which `claim`, `release` and `pause` keep and `close` clears. `close` also runs on a red CI and counts one try for each open row the red commit itself names, whether or not a green run ever follows. Every counted commit is recorded, so a rerun or a repeated event adds nothing. `fail <ID>` counts a worker that gives up or a change that was reverted, and adds nothing when a red commit of the same claim is already counted. Not counted: runs whose jobs never started, and a commit whose run was replaced by a newer push. A limitation: a red inherited from somebody else's earlier commit is counted too. After two failures the next session gets the strong model; the third sets the row `blocked (<reason>)` for the owner. A pause and a stale release are not counted; ours also names a row claimed three or more times without finishing, as a warning. Recommendation: count a stale release too, or a task that kills its session is retried without limit.
 
 ## Worker protocol
 
@@ -111,14 +125,14 @@ Run in this order, exactly once per session: claim; sync; read row and named doc
 
 ## Dispatcher
 
-A scheduled routine (one per project, a stub prompt pasted once; logic lives in the repo) starts a fresh session. The session runs `release --stale`, then `dispatch`:
+A scheduled routine (one per project, a stub prompt pasted once; logic lives in the repo) starts a fresh session. The session runs [`release --stale`](#stale-claims), then `dispatch`:
 
 - `DISPATCH: SKIP (<reason>)`: print it and stop. Skip reasons in order: kill switch off (default), quiet hours, content lane, usage-limit pause cooling down (default 5 h), wip reached, daily cap reached, nothing ready (needs-owner, design and local rows are never taken).
 - `DISPATCH: GO <ID> <title> model=<m> rules: ...`: claim, do the task, deliver it by the [route](02-workflow.md#delivery) of the change (the dispatcher does not choose it), end the session. The next run takes the next row in a fresh session.
 
 Templates: [templates/dispatcher-stub.md](../templates/dispatcher-stub.md). A single-machine cross-repo variant decides for all repos in one pass and adds a usage-limit check and a local-model route; it prints `START <ID>`, `PAUSED (limit)`, `LOCAL <ID>`, `SKIP (reason)` and is dry-run by default.
 
-Failure modes: usage limit (row paused, cooldown), overlapping runs (loser gets TAKEN), dead session holding a claim (stale release after TTL), [stale worker](#stale-worker) waking up, a task that fails again and again ([retry limit](#retry-limit)), red CI after push (same session fixes or reverts; red main opens an alert), routine cannot clone the repo (session fails to start; check in a pilot).
+Failure modes: usage limit (row paused, cooldown), overlapping runs (loser gets TAKEN), dead session holding a claim (stale release after TTL, unless it delivered), [stale worker](#stale-worker) waking up, a task that fails again and again ([retry limit](#retry-limit)), red CI after push (same session fixes or reverts; red main opens an alert), routine cannot clone the repo (session fails to start; check in a pilot).
 
 ## CI-side automation (all deterministic, no model)
 
@@ -126,7 +140,7 @@ Failure modes: usage limit (row paused, cooldown), overlapping runs (loser gets 
 |---|---|---|
 | automerge | label `automerge`, workflow_run | squash-merges a PR when every workflow on its head is green and (with landing on, below) its head already contains `main`; deletes the head branch |
 | alert | CI on main finishes red | one issue per incident, closed when green; scheduled workflows get their own alert issue |
-| close | CI green | `close <sha>` |
+| close | CI on `main` finished | `close <sha>`: green closes the rows, red counts a failed try |
 | branches | schedule | sweeps merged and closed PR branches |
 | main guard | push | force pushes and merge commits open an issue |
 | audit (weekly) | schedule | lists waste: timeouts, duplicate runs of one sha, branch pushes, cancelled share over 25 %, hosted minutes, heavy CI on docs commits, queue p90 |

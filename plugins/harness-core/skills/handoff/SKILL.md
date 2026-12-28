@@ -13,7 +13,8 @@ The next session has none of your context and may run on another machine. Write 
 ## Steps
 1. Save the work first: commit and push, or say exactly what is not saved. Uncommitted work in a temporary machine is lost.
 2. Write one file per task in the project's handoff folder, `handoffs/<task ID>.md` (a short topic name if there is no ID), replacing only that task's previous file, so parallel sessions do not overwrite each other. Never a temporary directory.
-3. Put the path in your reply. Facts that outlive the task go to project memory or a doc as well.
+3. Commit the file and push it through the gate, like any change: to the branch of the open pull request if there is one, else to the default branch. Leave the task ID out of the commit scope, so a close job does not count it as delivered work. A file that is only in the working tree is lost with a temporary machine. If the push is refused, put the whole handoff in your reply.
+4. Put the path and the branch in your reply. Facts that outlive the task go to project memory or a doc as well.
 
 ## Content (about 60 lines, link instead of copying)
 ```
@@ -40,10 +41,10 @@ Done / in progress / not started. Branch, PR, commit, job IDs, files touched.
 - Keep decisions, open bugs, exact commands and paths. Drop logs, diffs and the story of the session.
 - No secrets or personal data: "key in variable X", never the value.
 - A lasting prohibition ("never do X") also goes into the instruction file every session loads. Summaries lose "do not" lines.
-- The receiving session re-checks branch, PR, CI and files before it trusts a claim.
+- The receiving session fetches, reads the file from the named branch in its own checkout (branch gone: its pull request merged, read the default branch), and re-checks branch, PR, CI and files before it trusts a claim.
 
 ## Done when
 A reader with only this file can run the first next step, and every claim in "State" points at something checkable.
 
 ## Stop when
-The file is written and its path reported. Do not continue the task afterwards in the same session.
+The file is pushed and its path and branch reported. Do not continue the task afterwards in the same session.

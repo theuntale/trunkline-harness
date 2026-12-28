@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.2.1
+
+- README: a section for reviewing the repository: how it works, reading order, claims and how to check them, what reviewers look for, deliberate choices, known limits.
+- New `SECURITY.md` and `CONTRIBUTING.md`.
+- README: an animated overview of one task, and a short paragraph of measured results. Metrics: a day-by-day table and chart, and a table of mistakes and the rules they produced. Article 01: CI and red-`main` figures recounted per commit over the whole period.
+- CI: a narrowed run is scoped from the last green run on `main`, not from the parent commit (C06).
+- Stale release frees only undelivered claims and only lists under `dispatch: off` (F09). `--stale` needs no `--apply`.
+- Failed tries: `close` also runs on a red CI; what is counted and what is not.
+- After a failed fix the whole try is reverted, newest first (R01).
+- Partial work: pause first, then push (F10).
+- A workflow without a run: a warning in the verdict and at close (C07).
+- Commits that skip CI: separate contracts for status, intake and tidy commits, and what audits them (and what it can miss).
+- Handoff: the file itself is committed and pushed, and read from the named branch (H02).
+- `dev-factory` requires the BF-v1 columns only; acceptance may live in `Details` or the task file.
+- Commit trailers `Task:` and `Claude-Session:` named in the rules block and the skills.
+- Undo: what a revert removes and what needs its own cleanup. README: what each skill needs from your project.
+
 ## 1.2.0
 
 - Factory: claim-commit contract; a worker whose claim went stale checks ownership before push and close (we run a warning before the push; the check at close is a recommendation); retry limit, the third failed try blocks the row with a reason.

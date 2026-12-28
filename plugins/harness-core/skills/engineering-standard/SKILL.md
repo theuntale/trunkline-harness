@@ -17,12 +17,12 @@ The project's instruction file carries the short rules; this is the detail. Wher
 4. Fetch and rebase on the default branch.
 5. Run the gate (one command: `OK`, or the failing step's last lines).
 6. Deliver only when the gate passed on this exact tree; a hook should refuse otherwise, never bypass it. A risk change after the first release goes through a pull request ([Delivery](https://github.com/theuntale/trunkline-harness/blob/main/docs/02-workflow.md#delivery)).
-7. Red CI from your push: fix once or revert your own commit, in the same session.
+7. Red CI from your push: fix once or revert all your commits of this try (newest first, one push), in the same session.
 
 Never force-push, never move a release tag. Delete a merged branch; leave no pushed branch behind except the branch of an open pull request.
 
 ## Commits
-`type(scope): imperative summary`, at most 72 characters; types feat, fix, refactor, perf, test, docs, build, ci, chore. Task ID in the scope. The body says why.
+`type(scope): imperative summary`, at most 72 characters; types feat, fix, refactor, perf, test, docs, build, ci, chore. Task ID in the scope. The body says why. A commit with a task ID ends with the trailers `Task: <ID>` and `Claude-Session: <session link or ID>`; a gate built to this standard refuses it without them.
 
 ## Risk changes
 What counts as one is a single list: [Risk changes](https://github.com/theuntale/trunkline-harness/blob/main/docs/02-workflow.md#risk-changes). A project's own list wins.

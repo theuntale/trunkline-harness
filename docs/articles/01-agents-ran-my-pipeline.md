@@ -12,7 +12,7 @@ For about three weeks I ran five code repositories (a strategy game, a video-edi
 - *Revert*: undoing a change that turned out to be bad.
 - *Token*: the unit in which AI usage is counted and billed.
 
-**Period and sources.** All numbers cover 5 to 23 December 2026 unless a line says otherwise. Git and GitHub numbers cover the whole period. CI numbers cover a shorter slice (see section 1). Token numbers cover only the cloud sessions of one coordinating project, not my own PC sessions, so total spend is understated. I mark each number as measured or estimated, and I list what I could not measure.
+**Period and sources.** All numbers cover 5 to 23 December 2026 unless a line says otherwise. Git and GitHub numbers cover the whole period. CI numbers cover it too, counted per commit, except the pull-request run figure, which is a sample of the last days (see section 1). Token numbers cover only the cloud sessions of one coordinating project, not my own PC sessions, so total spend is understated. I mark each number as measured or estimated, and I list what I could not measure.
 
 | What | Number | Kind |
 |---|---|---|
@@ -25,7 +25,7 @@ For about three weeks I ran five code repositories (a strategy game, a video-edi
 
 My first rulebook was a long instructions file. Agents followed it about as well as people follow a company wiki. The fix was to turn each rule into a check that can fail. One `check` command runs the style checker, the tests, a rule that test coverage may only go up, and a few more tests. A hook (a small automatic step) refuses to push code unless that command printed `OK`. If a rule cannot be checked, I stopped calling it a rule.
 
-- 490 of 505 pushes to main passed CI on the first try (97%). This is a sample: GitHub's API returns at most 1,000 runs per repository, so it covers the last 1 to 8 days per repository (earliest run in the sample: 15 to 22 December).
+- 1,042 of 1,205 decided commits on main were green at first try (86.5%), 5 to 23 December, five repositories. A further 377 commits are undecided (a check was cancelled, mostly by a newer push) and are not counted. An earlier version of this article said "490 of 505 pushes (97%)": that was counted per run, not per commit, on a sample of the last 1 to 8 days.
 - 971 of 1,008 pull-request runs passed (96%). 25 of the 37 failures came from one repository.
 - The rule list has 42 rows. 30 are enforced automatically by code, hooks, CI or tests. 10 exist only as text, with a written reason why no tool can check them. 2 are still to do.
 - Not measured: how often the check failed before a push. I did not log those attempts, so I cannot show a before and after for the check itself. The lesson: log the thing you are about to tune.
@@ -42,7 +42,7 @@ Results:
 - 605 of 629 pull requests (96%) were merged automatically once checks were green. 168 (27%) carried a `risk` label. That label is only a marker; those pull requests also merge on green.
 - The median time from opening to merge was between 3 and 26 minutes, depending on the repository. For the slowest tenth (the 90th percentile) it was 38 to 570 minutes. Those are pull requests that waited for a test machine or for me.
 - 334 of 2,094 commits (16%) were fixes. There were no reverts.
-- I saw 8 incidents where main went red in the CI sample. Median time to get back to green was 55 to 517 minutes per repository, the longest 986 minutes, mostly overnight. This is the number I like least. It is the reason I added an automatic revert of a breaking change on main.
+- From 5 to 23 December main went red 63 times across five repositories (counted per check workflow), with a median of 40.2 minutes to green and a longest episode of 5,141.9 minutes. An earlier version of this article reported 8 incidents with medians of 55 to 517 minutes: that was a sample of the last 1 to 8 days. This is the number I like least. It is the reason I added an automatic revert of a breaking change on main.
 
 ## 3. Track AI usage like a cloud bill
 

@@ -45,7 +45,7 @@ owner: goals, order, daily cap
 | goals, backlog order, daily cap | pick the next ready `auto` task |
 | `needs-owner` rows: canon, money, publishing, licences, hardware, irreversible actions | code, tests, CI, refactoring, docs that describe what was built |
 | release rules, publishing outside the project, acting on a major release | release tags are cut automatically by CI (see [04](04-task-factory.md#releases)) |
-| morning review | fix forward once, or revert their own commit |
+| morning review | fix forward once, or revert all commits of that try |
 
 ## Repositories in the model
 
@@ -63,7 +63,7 @@ One small text file per project, `.claude/skills.txt`, one entry per line, `#` c
 | `check: <command>` | the project's own check, first one found on the machine is used |
 | `backlog:` / `archive:` / `backlog-format: v1` | where the task table lives |
 | `wip: N`, `cap: N` | claimed tasks at once, claims per day |
-| `dispatch: on\|off` | unattended dispatcher kill switch (default off) |
+| `dispatch: on\|off` | unattended dispatcher kill switch (default off); written out as `off`, it also stops stale release from changing rows |
 | `ci-max-wait: N` | minutes a single blocking CI verdict call may wait (0 = never) |
 | `risk: <glob>` | extra risk paths |
 | `model: sonnet` | default model written into settings |

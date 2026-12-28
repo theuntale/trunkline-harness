@@ -9,7 +9,7 @@
 5. Risk change? Add a test that pins the risky behaviour (see below).
 6. One commit with code, tests and a changelog fragment. Rebase onto `origin/main`, then run the **gate** once on that commit: it prints `OK` or the last 60 lines of the failing step. The push hook refuses the push unless the gate passed on this exact tree, or on the same change after a rebase (recommended only when the rebase brought in backlog and changelog edits alone, [03](03-gate-and-hooks.md#rebase-after-the-check)); any change of content after that means running the gate again.
 7. Check that the claim is still yours ([04](04-task-factory.md#stale-worker); ours warns), then deliver by the [route](#delivery) of the change.
-8. After a push to `main`, one blocking CI-verdict call per pushed sha, two per task ([04](04-task-factory.md#ci-verdict)). Green: report and end. Red: fix forward once; still red: revert your own commit, push (with a `Fixes-red:` trailer if the alert is already open), mark the row `reverted`. Automatic revert (below) covers only squash-merged PRs: a direct push that turned `main` red is yours to revert. Pending: end with a short brief for whoever collects.
+8. After a push to `main`, one blocking CI-verdict call per pushed sha, two per task ([04](04-task-factory.md#ci-verdict)). Green: report and end. Red: fix forward once; still red: revert every commit of the try, newest first, in one push (the change and the failed fix; with a `Fixes-red:` trailer if the alert is already open), mark the row `reverted`. Automatic revert (below) covers only squash-merged PRs: a direct push that turned `main` red is yours to revert. Pending: end with a short brief for whoever collects.
 9. Report: task, sha or PR, CI verdict, token line, open questions, at most three lesson lines. End the session. One claim per session.
 
 The order is always: tests, code, risk test, changelog, commit, rebase, gate, deliver.
@@ -29,7 +29,7 @@ A pull request whose checks are red is not merged, and nobody is waiting on it. 
 
 ## Commits
 
-`type(scope): imperative summary`, English, 72 characters or fewer. Types: `feat fix refactor perf test docs build ci chore`. The task ID is the scope (`feat(PX-3): ...`). Repos without a backlog use the area or a finding ID as scope. The body explains why. Trailers: `Task: <ID>` and a session reference. A commit cannot contain its own sha, so records are found with `git log --grep "(<ID>)"`; never push a follow-up commit only to record a sha.
+`type(scope): imperative summary`, English, 72 characters or fewer. Types: `feat fix refactor perf test docs build ci chore`. The task ID is the scope (`feat(PX-3): ...`). Repos without a backlog use the area or a finding ID as scope. The body explains why. Trailers on a commit with a task ID: `Task: <ID>` and `Claude-Session: <session link or ID>` ([03](03-gate-and-hooks.md)). A commit cannot contain its own sha, so records are found with `git log --grep "(<ID>)"`; never push a follow-up commit only to record a sha.
 
 ## Risk changes
 
@@ -87,7 +87,7 @@ For anything longer than a few minutes (media generation, render, benchmark, swe
 
 ## Hand-off
 
-At about 100 [model calls](06-token-economy.md#what-is-counted) or 266k context (the reminder at 60 only says: finish the step, take nothing new): push or commit the green slice, write a short handoff file (goal, state, decisions, dead ends, next steps with exact commands, open questions), one file per task in one fixed folder that survives the container (`handoffs/<ID>.md`), pause the row as `todo (slice N done: <what is left>)`, or `blocked (<reason>)` only when the owner has to act, end. The next session starts from the file, not from chat history.
+At about 100 [model calls](06-token-economy.md#what-is-counted) or 266k context (the reminder at 60 only says: finish the step, take nothing new): pause the row as `todo (slice N done: <what is left>)`, then push or commit the green slice, write a short handoff file (goal, state, decisions, dead ends, next steps with exact commands, open questions), one file per task in one fixed folder (`handoffs/<ID>.md`), committed (without the task ID in the scope, so a close job does not count it as work) and pushed so that it survives the container, end. Use `blocked (<reason>)` instead of the pause only when the owner has to act. The pause comes first, or a green CI can close the row before it. The next session starts from the file, not from chat history.
 
 ## Retro
 

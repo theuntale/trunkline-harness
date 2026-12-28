@@ -23,9 +23,11 @@ One table of what a working harness must do. **How to test** changes things: use
 | F03 | Change reverted, `main` green | row not closed | claim, commit, `git revert`, push, `close` | the close code looks for a later revert | run (needs a `git revert` message) |
 | F04 | Partial work, CI green | row stays open with what is left | commit one slice, pause the row, `close` | `todo (slice N done: ...)` rows | run (for a paused row) |
 | F05 | Risk change after the first release | a pull request, not a direct push | tag `v0.1.0`, change a workflow, push | a risk rule in the gate; merged `risk` pull requests | run: warns (at the push) |
-| F06 | Claim commit carries something else | refused | add a code change to a `[skip ci]` commit and push | `git log` of `[skip ci]` commits: files outside the backlog | run: warns (before the push, and an alert issue afterwards) |
+| F06 | Claim commit carries something else | refused | add a code change to a `[skip ci]` commit and push | `git log` of `[skip ci]` commits: changes outside [their contract](04-task-factory.md#commits-that-skip-ci) | run: warns (before the push; an alert issue afterwards only if a later CI run still sees the commit) |
 | F07 | Task fails three times | row `blocked` with a reason | `fail <ID>` three times | rows with `fails:`; the code that blocks | run |
-| F08 | Dead session holds a claim | released after the time limit | set the limit low, claim, stop the session | age of `in-progress` rows | run |
+| F08 | Dead session holds a claim | released after the time limit, if nothing was delivered | set the limit low, claim, stop the session | age of `in-progress` rows | run |
+| F09 | Claim expires after work was delivered | row kept and listed | push a task commit (or open a pull request naming the row), let the claim expire, run stale release | the stale-release code reads `main` and open pull requests | run |
+| F10 | Partial work pushed, CI finishes before the pause | cannot happen: the row is paused before the push, and stays open | pause, push the slice, let CI go green, `close` | the handoff and dispatcher texts give the order | advice (the order; a paused row is not closed) |
 
 ## CI verdict and landing
 
@@ -34,8 +36,11 @@ One table of what a working harness must do. **How to test** changes things: use
 | C01 | No run registered yet | pending, never success | ask for the verdict right after a push | what the verdict tool returns for a sha with no runs | run |
 | C02 | Commit the path filters skip | not applicable, only with proof from the filters | push a docs-only commit, ask for the verdict | the tool reads workflow filters | advice |
 | C03 | One workflow of several failed | failure | make one of two workflows fail | the tool reads every run of the sha | run |
-| C04 | First push red, the fix red too | one verdict call each, then revert | push a failing change, then a failing fix | `Revert` commits after red runs | run (the limit on calls blocks; the revert is an instruction) |
+| C04 | First push red, the fix red too | one verdict call each, then revert | push a failing change, then a failing fix | `Revert` commits after red runs | run (the limit on calls blocks; reverting both commits is an instruction) |
 | C05 | Red CI on `main` | one alert issue, closed on green; row not closed | push a red commit, then fix it | alert workflow; alert issues against red runs in CI history | run |
+| C06 | A code push is replaced by a docs-only push while CI is busy | the code still gets full CI | while a run is busy, push code and then docs | the scope step diffs from the last green run, not from the parent | run |
+| C07 | One workflow is green, another that applies has no run yet | pending, never success | delay one of two workflows, ask for the verdict | the tool knows which workflows a commit should start | run: warns (success plus a warning, and only for a workflow without a path filter) |
+| R01 | The change and its fix are both red | every commit of the try reverted, newest first; the tree is the last good one | push a failing change and a failing fix, follow the instruction, compare trees | `Revert` commits in pairs after two red runs | advice |
 | L01 | `main` moves before the merge | the branch is updated and checked again; a direct push in the last window is caught by CI on `main` | with landing on, merge one PR while another is green | merge job compares the head with `main` | run |
 
 ## Sessions, sync and export
@@ -43,6 +48,7 @@ One table of what a working harness must do. **How to test** changes things: use
 | ID | Scenario | Expected behaviour | How to test | From outside | Status |
 |---|---|---|---|---|---|
 | H01 | Two sessions hand off at once | both files survive | write a handoff from two task sessions | one file per task in the handoff folder | advice (ours is only a naming rule in the handoff instructions) |
+| H02 | A session on another machine takes a handoff | the file and the state it names are there | clone afresh, read the file from the branch the reply named, check each commit and file under State | handoff files in git history | advice (ours keeps the file in a shared folder or in the working tree, not in git) |
 | S01 | Force push | refused locally; if it lands, an alert opens | `git push --force` in a hooked and a hookless session | deny rules; a CI job on forced pushes; past alert issues | run |
 | S02 | Session past 200 calls | only git and harness tools; a handoff exists | run a long session | a `PreToolUse` budget hook; handoff files | run |
 | S03 | Synced skill copy edited | `sync --check` fails | edit the copy | CI runs the check; history of the copied folders | run |

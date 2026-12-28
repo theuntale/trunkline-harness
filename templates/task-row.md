@@ -21,7 +21,7 @@ Docs to read (paths only). Known traps. Out of scope.
 
 ## Handoff file
 
-`handoffs/<ID>.md`, one per task:
+`handoffs/<ID>.md`, one per task. Commit and push it: the next session reads it from its own checkout.
 
 ```
 # Handoff: <topic>

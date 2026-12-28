@@ -2,18 +2,84 @@
 
 A written description of a **harness for working with coding agents**: how a solo developer with several repositories lets agents do the work while the human only decides.
 
-**This repository contains no code and nothing to run.** It is documentation and agent skills, all of it text (plus a few SVG pictures with CSS animation and no scripts, and two small JSON manifests that only list the skills): the processes, the rules, the data formats and the wiring between skills, tasks, CI and metrics. The [process skills](plugins/harness-core/skills) can be installed as they are. For the mechanics (gate, task factory, hooks), point your own coding agent at these documents and let it write the scripts for your stack (see [adopting-with-an-agent](docs/09-adopting-with-an-agent.md)). You read what it wrote before you run it; the [security model](docs/10-security-model.md) explains why this is the safer way to take a harness.
+**This repository contains no code and nothing to run.** It is documentation and agent skills, all of it text (plus a few pictures without scripts: SVG and one GIF, and two small JSON manifests that only list the skills): the processes, the rules, the data formats and the wiring between skills, tasks, CI and metrics. The [process skills](plugins/harness-core/skills) can be installed as they are. For the mechanics (gate, task factory, hooks), point your own coding agent at these documents and let it write the scripts for your stack (see [adopting-with-an-agent](docs/09-adopting-with-an-agent.md)). You read what it wrote before you run it; the [security model](docs/10-security-model.md) explains why this is the safer way to take a harness.
 
 > Created by [Anatolii Zhloba](https://github.com/theuntale) ([LinkedIn](https://www.linkedin.com/in/theuntale)). Personal project, best effort. No response time is promised. Not affiliated with any employer. Licence: Apache-2.0.
+
+Reviewing it, as a person or an AI? [Start here](#reviewing-this-repository).
 
 ## The idea in one paragraph
 
 Agents are fast and forgetful. The harness replaces memory and discipline with mechanisms: a **gate** that must pass before every push, a **backlog** that agents claim from one task at a time, **CI verdicts** that agents react to instead of waiting for, **budgets** that stop runaway sessions, **skills** that carry know-how into every project, and **metrics** that show whether any of it works. The human sets goals, answers the questions no tool can check, and reads a short morning digest.
 
+![How the harness works: the owner sets goals; tasks wait in a backlog; a dispatcher starts a fresh agent session for each one; the session claims the task, writes tests then code, passes the gate and pushes to main, or opens a pull request for a risky change; CI runs; on green the pull request merges itself and the backlog row is closed once main is green; on red a pull request is not merged, and a push gets one fix, then a revert; a red CI becomes a better test, rule or skill.](docs/articles/img/00-architecture.gif)
+
+*One task from goal to `main`: first a risky change that merges by pull request, then what happens when CI turns red.*
+
 ## Who it fits
 
 Good fit: one person (or a very small team) with several repositories, agents doing most of the implementation, trunk-based work, CI you control, cost sensitivity.
 Poor fit: large teams that need human code review on every change, strict compliance regimes, a single small repository (the overhead does not pay), anything not built around Claude Code and GitHub Actions unless you adapt it (the ideas carry over; the hook and workflow details do not).
+
+## What moved
+
+First week of the harness against the last four days (five repositories, December 2026): commits green at first try on main went from 80.5 % (412 of 512) to 97.6 % (367 of 376), rework within 48 hours was 29.1 % (412 commits) then and 21.2 % (273 commits) now (two days of data, too few to call it an improvement), while merged pull requests grew from 8.4 to 103.5 a day. It did not all improve: median time from pull request to merge went from 3.6 to 11.4 minutes and the 90th percentile from 30.6 to 259.3 minutes. Period by period, including what got worse: [docs/11-metrics.md](docs/11-metrics.md#what-moved-day-by-day). A before-and-after comparison, not proof.
+
+## Reviewing this repository
+
+### What it is
+A specification of a harness plus eight agent skills, all text. The harness code is not here, so it cannot be run or tested from this repository.
+
+### How it works
+1. The owner puts tasks in a [backlog table](docs/backlog-format.md); a dispatcher (a scheduled routine, off by default) or a person starts one fresh session per task.
+2. The session claims the row with a push to `main`, so a second session is refused. It writes tests first, then code.
+3. A **gate** (one check command) must print `OK` before a push. A risky change after the first release goes through a pull request.
+4. The session asks for the CI verdict once, never polls. Red on `main`: one fix, then revert the whole try. A red pull request is not merged.
+5. A green `main` closes the row. A repeated mistake becomes a test, a rule or a skill through a retro that a session or the owner runs; nothing does this by itself.
+
+### Reading order
+[01](docs/01-overview.md) parts and roles, [02](docs/02-workflow.md) one change, [04](docs/04-task-factory.md) queue and verdicts, [03](docs/03-gate-and-hooks.md) gate and hooks, [12](docs/12-conformance.md) what must hold, [10](docs/10-security-model.md) threats. A worked example: [one change, start to finish](docs/articles/03-life-of-one-change.md).
+
+### Claims and how to check them
+[12](docs/12-conformance.md) marks each scenario `run`, `run: warns` or `advice` as the author's own statement about a private implementation. [10](docs/10-security-model.md) grades controls: prose, warns, detects, blocks, recovers.
+
+| Claim | Specified in | Check |
+|---|---|---|
+| No push without a passing check | [03](docs/03-gate-and-hooks.md) | G01-G07 |
+| One task has one owner, and delivered work is not handed out again | [04](docs/04-task-factory.md#claim-lock) | F01, F02, F08, F09 |
+| Reverted or partial work is not marked done | [04](docs/04-task-factory.md#close) | F03, F04, F10, R01 |
+| A missing or narrowed CI run is not success | [04](docs/04-task-factory.md#ci-verdict), [05](docs/05-ci-standard.md) | C01-C07 |
+| A session is cut off at a model-call limit | [06](docs/06-token-economy.md) | S02 |
+| Results over one month | [11](docs/11-metrics.md#what-moved-day-by-day) | definitions given; raw data is private |
+
+### What reviewers look for
+| Question | Where, or why not |
+|---|---|
+| Who it is for, and not | [Who it fits](#who-it-fits), [article 05](docs/articles/05-who-it-is-for.md) |
+| Architecture | the picture above, [01](docs/01-overview.md) |
+| Quick start and requirements | [Try it on an existing repository](#try-it-on-an-existing-repository), [09](docs/09-adopting-with-an-agent.md) |
+| Compatibility | Claude Code and GitHub Actions. No matrix of tested versions is kept; a platform fact that depends on a version says so ([03](docs/03-gate-and-hooks.md)) |
+| Security and data access | [10](docs/10-security-model.md); what the usage log records: [07](docs/07-skills-system.md#usage-tracking) |
+| Tests and evidence | [12](docs/12-conformance.md); nothing here can be run |
+| Measured results | [11](docs/11-metrics.md#what-moved-day-by-day) |
+| Failure and recovery | [red main](docs/02-workflow.md#red-main), [retry limit](docs/04-task-factory.md#retry-limit), Undo under Try it |
+| Cost | [06](docs/06-token-economy.md), sampled spend in [article 01](docs/articles/01-agents-ran-my-pipeline.md). The text is free; the agent and some code-host controls are paid |
+| Versions, changelog, support | [Changelog](CHANGELOG.md); one maintainer, best effort |
+| Licence | Apache-2.0: [LICENSE](LICENSE), [NOTICE](NOTICE) |
+| Contributing, vulnerabilities | [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md) |
+| Compared with doing it by hand | no controlled comparison; the closest is the week before the harness in [11](docs/11-metrics.md#what-moved-day-by-day) |
+
+### Deliberate choices
+- No scripts, hooks or CI here: a stranger's hooks run with your rights. Your agent writes them and you read them ([10](docs/10-security-model.md)).
+- For one person or a very small team, trunk-based, without human review of each change. Independent acceptance is advised for sensitive changes.
+- Written for Claude Code and GitHub Actions. Automatic revert, landing and the dispatcher are optional.
+
+### Known limits
+- Several protections only warn or are instructions: code brought in by a rebase (G02), stale worker (F02), risk change pushed directly (F05), skip-CI commit (F06), missing workflow (C07), whole-try revert (R01), agent weakening its own check (G07).
+- A local hook protects only sessions that load it; elsewhere the check is CI, after the push.
+- Direct pushes are not reverted automatically. The revert path has little record: [article 01](docs/articles/01-agents-ran-my-pipeline.md) counted no reverts in its period, and the effect of automatic revert is not measured.
+- The numbers compare before and after while volume grew; some got worse, and cost per task is not shown ([11](docs/11-metrics.md)).
+- No evaluation results are published for the skills.
 
 ## Map
 
@@ -51,13 +117,23 @@ In Claude Code:
 /plugin install harness-core@trunkline-harness
 ```
 
-Or copy the folders you want from [plugins/harness-core/skills](plugins/harness-core/skills) into your project's `.claude/skills/`. Several skills expect a gate command, a backlog or a CI verdict in your project; each says what to do when one is missing. What each skill does: [08](docs/08-skills-catalog.md).
+Or copy the folders you want from [plugins/harness-core/skills](plugins/harness-core/skills) into your project's `.claude/skills/`. What each skill does: [08](docs/08-skills-catalog.md). What it needs from your project (the gate is your one check command that prints `OK`):
+
+| Skill | Needs from your project |
+|---|---|
+| `process-awareness`, `session-retro` | nothing, works at once |
+| `handoff` | a git remote the next session can fetch, and the gate |
+| `long-jobs` | a way to start a job detached with a log file |
+| `skill-improvement` | the repository or folder where your skills are edited, and the gate |
+| `engineering-standard` | the gate, a push hook that enforces it, CI |
+| `ci-workflows` | GitHub Actions, the gate, a workflow checker |
+| `dev-factory` | a backlog table, the gate, a claim command, a CI verdict per commit |
 
 Related repositories: [scriptless-devops-skills](https://github.com/theuntale/scriptless-devops-skills) (debugging, verification, review, documentation, DevOps and security) and [trunkline-harness-inspector](https://github.com/theuntale/trunkline-harness-inspector) (a read-only review of an agent setup).
 
 ## Try it on an existing repository
 
-Start read-only. Nothing below changes your repository until step 2, and every step is one commit you can revert.
+Start read-only. Nothing below changes your repository until step 2. What a later revert does not remove is listed under **Undo**.
 
 **You need:** Git, a coding agent that supports project rules and hooks (written for Claude Code; adapt otherwise), and for the CI parts a GitHub repository with Actions and the `gh` CLI. Your agent writes any scripts, in a language you choose, and you read them before running.
 
@@ -66,7 +142,19 @@ Start read-only. Nothing below changes your repository until step 2, and every s
 3. **Gate.** Follow step 2 of the [build order](docs/09-adopting-with-an-agent.md) with the gate prompt there. Test it on a throwaway repository first: a failing check must block a push.
 4. Go on in the order of that document, one step per day, and stop whenever it already gives you what you need. The first four steps of the build order hold most of the safety value.
 
-**Undo.** Revert the commit or delete the branch of any step. The harness lives only in files of your repository (`CLAUDE.md`, the agent's settings file, a script folder, workflow files). Steps 1 to 3 install nothing elsewhere; later steps add CI workflows, a CI token (secret) and scheduled jobs, which you remove the same way. If a hook misbehaves, remove its entry from the settings file and the agent runs as before.
+**Undo.** Steps 1 to 3 change only files in your repository: revert the commit or delete the branch. Later steps also create things that a revert does not touch:
+
+| What | How it goes away |
+|---|---|
+| `CLAUDE.md` block, agent settings and hooks, scripts, workflow files (with their schedules) | revert the commit |
+| CI secrets and tokens | delete the secret in the repository settings, and revoke the token or app where it was issued |
+| routines scheduled on the agent platform | delete them on the platform |
+| self-hosted runners | stop the service on the machine and remove the runner in the repository or organisation settings |
+| repository settings (rules, Actions permissions, auto-merge) | set them back by hand; note the old values before you change them |
+| issues, labels, pull requests, branches and tags made by automation | close or delete them; a revert leaves them |
+| an installed plugin | `/plugin uninstall` in Claude Code |
+
+If a hook misbehaves, remove its entry from the settings file and the agent runs as before.
 
 **On a work repository:** hooks, settings and CI files are shared team files. Ask your team before changing them, and check your employer's rules on AI tools.
 
@@ -77,5 +165,9 @@ Apache-2.0, see `LICENSE` and `NOTICE`.
 ## Pictures
 
 The animated pictures in [docs/articles/img](docs/articles/img) are SVG files with CSS animation only: no scripts, no external references. They were made with AI and, except `05-shift-limit.svg`, carry an embedded Content Credentials (C2PA) block that says so. It is left in on purpose and is not hidden. The fifth picture was edited by hand afterwards, so its block no longer matched the file and was removed.
+
+The overview picture `00-architecture.gif` is a GIF made with AI and, like the others, carries an embedded Content Credentials (C2PA) block that says so.
+
+The chart `08-harness-daily.svg` is a static SVG drawn from the numbers in [11](docs/11-metrics.md#what-moved-day-by-day).
 
 <sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>

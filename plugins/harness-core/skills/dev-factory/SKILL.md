@@ -11,23 +11,23 @@ metadata:
 The owner sets goals and answers questions; agents do the tasks under checks that do not depend on the agent's opinion. One task, one session.
 
 ## What the project must have
-A backlog table (ID, Task, Depends, Priority, Tag, Status, Acceptance), one check command that prints `OK` or a failing tail (the gate), and a CI verdict you can read per commit. If one is missing, say which and stop: do not simulate it. The commands below (`claim`, `verdict`) are whatever the project built for them.
+A backlog table with the columns ID, Task, Depends, Tag and Status (Priority, and Acceptance or Details, are recommended), one check command that prints `OK` or a failing tail (the gate), and a CI verdict you can read per commit. If one is missing, say which and stop: do not simulate it. The commands below (`claim`, `verdict`) are whatever the project built for them.
 
 ## Who decides
 | Owner | Factory |
 |---|---|
 | goals, order, daily cap | picking the next ready `auto` row |
 | rows tagged `needs-owner`: money, publishing, licences, hardware, secrets, anything irreversible | code, tests, CI, refactoring, docs of what was built |
-| publishing releases outside the project | one fix forward, or a revert of its own commit |
+| publishing releases outside the project | one fix forward, or a revert of the whole try |
 
 ## Work one task
 1. Claim the row before any work. A claim is a pushed status change, so a second session sees it and gets refused. Refused, or a dependency not done: stop and report, change nothing.
 2. Bring the branch up to date. Read the row and only the documents it names. Looks bigger than about two days: stop and propose a split.
-3. Write the tests from the acceptance cell first and see them fail. Then the smallest change that passes. A risk change (the list `engineering-standard` points to) gets a test that pins the risk. For authentication, authorisation, migrations, infrastructure as code, CI and secrets, it is recommended to ask for acceptance by someone who did not write the change; if nobody can give it in this run, say in the report that it was not independently accepted.
+3. Take the acceptance criteria from the Acceptance or Details cell, or from the task file; if there is nothing a test or command can check, set the row `blocked (no acceptance)` and stop. Write the tests from them first and see them fail. Then the smallest change that passes. A risk change (the list `engineering-standard` points to) gets a test that pins the risk. For authentication, authorisation, migrations, infrastructure as code, CI and secrets, it is recommended to ask for acceptance by someone who did not write the change; if nobody can give it in this run, say in the report that it was not independently accepted.
 4. While fixing, run only the failing tests.
-5. One commit with the changelog line, task ID in the scope. Bring it onto the latest default branch, then run the gate once: it must print `OK`. Check that the row is still claimed by you, here and again before closing; if another session holds it, stop without pushing or closing. Push only as "gate passes, then push", never joined with `;`. A risk change after the first release goes through a pull request labelled to merge itself: report it and end, the row stays claimed.
+5. One commit with the changelog line, task ID in the scope, trailers `Task:` and `Claude-Session:`. Bring it onto the latest default branch, then run the gate once: it must print `OK`. Check that the row is still claimed by you, here and again before closing; if another session holds it, stop without pushing or closing. Push only as "gate passes, then push", never joined with `;`. A risk change after the first release goes through a pull request labelled to merge itself: report it and end, the row stays claimed.
 6. After a push, read the CI verdict for your commit: green, red or pending. One blocking command with a time limit per pushed commit, two per task at most; never poll in a loop. No run found means pending, not green.
-7. Red: fix once. Still red: revert your own commit (add a `Fixes-red:` trailer if a red-`main` alert is open) and set the row `reverted` with the reason. Count failed tries on the row; at the third set it `blocked (<reason>)` for the owner. Never touch other commits, never skip or weaken a test.
+7. Red: fix once. Still red: revert every commit of yours since the claim, newest first, in one push; list the commits, never a range (add a `Fixes-red:` trailer if a red-`main` alert is open) and set the row `reverted` with the reason. Count failed tries on the row; at the third set it `blocked (<reason>)` for the owner. Never touch other commits, never skip or weaken a test.
 8. Report task, commit or pull request, verdict, what was not checked, open questions, at most three lesson lines. End the session.
 
 A finished session is not a finished task. The session may end with a pending verdict; the row stays open until CI of the commit is green. The project's close job marks it then; without such a job, the session that collects the verdict does. A commit that was reverted, or a row that was paused, is not closed by a green CI.
@@ -36,7 +36,7 @@ A finished session is not a finished task. The session may end with a pending ve
 - the row is closed with a green verdict on the pushed commit;
 - the verdict is still pending at the time limit: end with a note saying how to collect it;
 - the task needs an owner decision: apply the documented default as data marked "proposed" if there is one, else set the row `blocked (<reason>)` and add an owner row;
-- the session budget says to hand off: push the passing slice, pause the row with what remains, write the task's handoff file, end.
+- the session budget says to hand off: pause the row with what remains, then push the passing slice (in the other order a green CI can close the row; these pushes follow your own pause), write and push the task's handoff file, end.
 
 ## Dispatch
 One code task in progress per repository unless rows touch separate paths. A brief carries: task ID, the row, documents to read, the acceptance command, model class, one to three skills. Nothing ready or CI queued: stop and say so; do not invent work.
@@ -45,4 +45,4 @@ One code task in progress per repository unless rows touch separate paths. A bri
 Read `references/task-row.md`.
 
 ## Task done when
-The row's acceptance passes by test or command, the CI verdict on the pushed commit is green, and the row says `done (<commit>)`.
+The task's acceptance passes by test or command, the CI verdict on the pushed commit is green, and the row says `done (<commit>)`.

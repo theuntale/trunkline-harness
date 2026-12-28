@@ -34,17 +34,17 @@ Jobs run one after another: one job with steps, or a `needs:` chain. `strategy.m
 | schedule / dispatch | heavy jobs only (sweeps, benchmarks, renders, audits) |
 | workflow_run | meta workflows only, filtered by branches or a job-level `if` |
 
-No push + PR duplicates: push triggers on `main` only. Claim and intake commits carry `[skip ci]`.
+No push + PR duplicates: push triggers on `main` only. Backlog bookkeeping commits carry `[skip ci]`, each under [its contract](04-task-factory.md#commits-that-skip-ci).
 
 ## Batch model
 
-A PR runs only fast checks: gate, lint, types, fast tests, tests of touched paths. The full CI runs once per batch on `main`: `cancel-in-progress` is false on `main` so a running batch finishes, and newer pushes collapse into one pending run on the latest sha. A red batch blocks pushes (`red-main`) until a commit with `Fixes-red:` fixes or reverts the culprit.
+A PR runs only fast checks: gate, lint, types, fast tests, tests of touched paths. The full CI runs once per batch on `main`: `cancel-in-progress` is false on `main` so a running batch finishes, and newer pushes collapse into one pending run on the latest sha, so the parent of a pushed commit may never have been tested. A red batch blocks pushes (`red-main`) until a commit with `Fixes-red:` fixes or reverts the culprit.
 
 Touched-path tests: on a PR, run only tests whose import graph reaches changed files; on `main`, everything. Any doubt (docs, config, workflows, conftest, empty diff, unknown stack, shared-path prefix) means full. The gate stays full, so a missed test is caught there.
 
 ## Docs-only changes must not run heavy CI
 
-Order of preference: (1) `paths`/`paths-ignore` filters; (2) a scope step that decides from the diff against the **parent of the pushed range** (not "last green commit") and skips code jobs by `needs`/`if`, when tests read docs; (3) the CI-verdict tool reports a filtered sha as [not applicable](04-task-factory.md#ci-verdict) when the filters prove it (recommendation); otherwise it stays pending.
+Order of preference: (1) `paths`/`paths-ignore` filters; (2) a scope step that decides from the diff against the **head of the last green run of that workflow on `main`** (never the parent of the pushed range) and skips code jobs by `needs`/`if`, when tests read docs; when that commit is unknown or cannot be read, everything runs. A short job that reads only the pushed range (secret scan, main guard) takes one concurrency group per commit instead, so none is replaced; (3) the CI-verdict tool reports a filtered sha as [not applicable](04-task-factory.md#ci-verdict) when the filters prove it (recommendation); otherwise it stays pending.
 
 ## Mechanical rules (checker, text-based, no YAML library needed)
 
