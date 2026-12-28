@@ -1,13 +1,10 @@
 # Changelog
 
-## Unreleased
-
-Proposed as 1.1.0.
+## 1.1.0
 
 - Skills: eight process skills as text in `plugins/harness-core`, installable through a plugin marketplace file. The catalog links them.
 - Templates: two subagent definitions (search and blind judge); the rules block gained the obstacle, lesson, long-job, skill-per-task and release-tag rules.
 - Context limits of the budget hook: reminder at 200k tokens, hand off at 266k.
-
 - Workflow: the same obstacle met twice is fixed at its cause, not worked around again.
 - Queue: a green PR no longer overtakes one whose checks started earlier, and newer pending PRs no longer hold it back. Pure additions on both sides of a text file are merged.
 - CI standard: warnings W15 (`continue-on-error` without a reason) and W16 (a scanner step that cannot fail).
