@@ -2,7 +2,7 @@
 
 AI coding agents are fast and forgetful. They follow your rules for a while, then the conversation gets long and they quietly stop. A harness is what you build around them so that this does not matter.
 
-This is the first of four short articles. This one is the map. The second follows one change from start to finish. The third is about cost and repeated mistakes. The fourth is about who should do this at all, and who should not.
+This is the first of four short plain-language articles (the [numbers](01-agents-ran-my-pipeline.md) are in a separate one). This one is the map. The second follows one change from start to finish. The third is about cost and repeated mistakes. The fourth is about who should do this at all, and who should not.
 
 **Three words first.**
 - *Harness*: everything around the agent that is not the agent: checks, rules, a task list, limits, numbers.

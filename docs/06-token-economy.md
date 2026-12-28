@@ -9,7 +9,7 @@ Measured on the owner's own sessions: most of the cost is **cache reads of long 
 | One task per thread | dispatcher opens a thread per task; the budget hook reminds |
 | Soft limit 60 calls or 120k context: finish the step, hand off | PostToolUse hook injects a reminder into the model and a message to the user |
 | Hard note at 100 calls or 160k; repeat every 40 | same hook |
-| Block at 200 calls | PreToolUse hook denies all tools except `git` and harness scripts; model writes handoff and ends |
+| Block at 200 calls | PreToolUse hook denies all tools except `git` and harness scripts; model writes the handoff (the one write path left open, see [03](03-gate-and-hooks.md#session-hooks)) and ends |
 | Subagents default to the cheap model | `CLAUDE_CODE_SUBAGENT_MODEL` in settings |
 | Search agent on the smallest model | project agent file overrides the built-in |
 | Opus-class only for design, architecture, a bug after two failed cheap tries | explicit `model` on thread start; reason in one line |

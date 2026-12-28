@@ -8,7 +8,7 @@
 4. Run only the failing tests while fixing.
 5. Risk change? Add a test that pins the risky behaviour first (see below).
 6. One commit with code, tests and a changelog fragment. Rebase onto `origin/main`, then run the **gate** once on that commit: it prints `OK` or the last 60 lines of the failing step. Push to `main`. The push hook refuses the push unless the gate passed on this exact tree; a new commit or amend means running the gate again.
-7. At most one blocking CI-verdict call. Green: report and end. Red: fix forward once; still red: revert your own commit, push, mark the row `reverted`. A project that has automatic revert (below) does the revert for you. Pending: end with a short brief for whoever collects.
+7. At most one blocking CI-verdict call. Green: report and end. Red: fix forward once; still red: revert your own commit, push, mark the row `reverted`. Automatic revert (below) covers only squash-merged PRs: a direct push that turned `main` red is yours to revert. Pending: end with a short brief for whoever collects.
 8. Report: task, sha, CI verdict, token line, open questions. End the session. One claim per session.
 
 ## Commits
@@ -40,9 +40,11 @@ When CI on `main` finishes red, a workflow opens one issue labelled `alert` and 
 
 Where the project switches it on, the pipeline reverts a change that turned `main` red, without waiting for a person:
 
-1. CI on `main` finishes red for the head commit, and its parent was green.
+1. CI on `main` finishes red for the head commit, and its parent was green. A parent with no finished CI result of its own (collapsed into a batch run) counts as not green: nothing is reverted and a person decides. With batched CI that is common.
 2. Before anything else, the failed jobs are **re-run once**. If the re-run passes, the test was flaky: the alert issue gets a comment and a `flaky` label with the link to the first attempt, and nothing is reverted.
-3. If the re-run is still red, a **revert pull request** is opened for the head commit and merges through the normal queue.
+3. If the re-run fails in a different check than the first run, a person decides.
+4. The failing job is run once more on the parent. Red there too: the change is not the cause, alert only.
+5. Otherwise a **revert pull request** is opened for the head commit and merges through the normal queue.
 
 It never reverts a merge commit, a bot commit, a revert, or a commit that is not a squash-merged PR (a person decides those), never opens a second revert for the same commit, and skips a red caused by infrastructure (no runner, quota). The mode is `observe` first (the alert only says which revert it would open), then `on` per project once a week of observe lines shows no wrong call.
 

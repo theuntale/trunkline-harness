@@ -14,3 +14,5 @@
 - Skills are copies of a central skill repository, never edited in a project. A wrong skill is marked, then fixed centrally.
 
 <!-- trunkline-standard:end -->
+
+<sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>

@@ -21,7 +21,7 @@ The reason is simple. One person cannot read every change from five projects, so
 
 Honest limits: it makes wrong work cheap to catch and cheap to undo, and does not make it right. It is not a sandbox. Parts of it do not load in cloud sessions that touch many projects, so the server-side check carries more weight there. And the numbers in the public documents come from one person's projects over a few weeks. They show a method, not a promise.
 
-![Left: it fits one person or a very small team with three or more repositories where agents write most of the code. It does not fit big teams with mandatory review, strict compliance, or one small repository. Right: eleven build steps as stairs; steps 1 to 4 are most of the safety value, so you may stop there.](img/06-fit-and-first-steps.svg)
+![Left: it fits one person or a very small team with three or more repositories where agents write most of the code. It does not fit big teams with mandatory review, strict compliance, or one small repository. Right: eleven build steps in a row; steps 1 to 4 are most of the safety value, so you may stop there.](img/06-fit-and-first-steps.svg)
 
 ## The smallest useful version
 

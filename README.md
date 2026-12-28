@@ -37,6 +37,7 @@ Poor fit: large teams that need human code review on every change, strict compli
 | [Article: keeping cost and repeated mistakes under control](docs/articles/04-cost-and-repeated-mistakes.md) | session limit, skills, a few numbers |
 | [Article: who this is for, and who it is not for](docs/articles/05-who-it-is-for.md) | honest fit, the smallest useful start |
 | [Templates](templates/) | `CLAUDE.md` block, task row and file, handoff, dispatcher stub |
+| [Changelog](CHANGELOG.md) | what changed in each version |
 
 ## Try it on an existing repository
 

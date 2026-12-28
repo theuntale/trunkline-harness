@@ -47,9 +47,11 @@ backlog-format: v1
 wip: 1
 cap: 4
 dispatch: off
-ci-standard: v1
+# ci-standard: v1   (enable once the workflow checker reports no FAIL)
 model: sonnet
 engineering-standard
 dev-factory
 handoff
 ```
+
+<sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>

@@ -75,4 +75,20 @@ One small text file per project, `.claude/skills.txt`, one entry per line, `#` c
 
 Rule for every new key: default is off or advisory.
 
+## Terms
+
+| Term | Meaning here |
+|---|---|
+| harness | everything around the agent: checks, rules, task queue, cost tracking |
+| main, trunk | the one shared branch; trunk-based means work lands there in small steps |
+| CI, runner | automatic test runs on push; the machine that runs them |
+| gate, stamp | the pre-push check; its record of exactly what passed |
+| patch-id | git's hash of a change, the same after a clean rebase |
+| claim | the commit that marks a backlog row as taken |
+| canon | the settled facts of a product's world or design that only the owner changes |
+| golden file | a saved expected output that a test compares against |
+| p90 | the value that 90 % of measurements do not exceed |
+| R0, R1, R2 | repository review depth: scripted scope check, review of what changed, full review |
+| L0 to L3 | review levels of one change ([02](02-workflow.md#review-levels)) |
+
 <sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>

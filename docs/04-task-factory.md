@@ -90,7 +90,7 @@ Together with automatic revert ([02](02-workflow.md)) this aims at a stable `mai
 
 ## Intake
 
-Owner message in chat becomes a backlog row (draft one issue or row per task, never batch a whole wave into one thread). Later, an issue label feeds the same table through the intake workflow. Splitting rule: one task per theme; threads claim rows so they do not overlap.
+Owner message in chat becomes a backlog row (draft one issue or row per task, never batch a whole wave into one thread). Later, an issue label feeds the same table through the intake workflow. Issue text is untrusted: only a label added by the owner (checked in the issue's events) counts, the row gets a cleaned title and a link, and the issue text goes to the task file, quoted and marked unverified. Splitting rule: one task per theme; threads claim rows so they do not overlap.
 
 ## Morning review (one message)
 

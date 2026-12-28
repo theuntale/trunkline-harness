@@ -6,10 +6,10 @@ This is a specification. Your agent writes the implementation for your language 
 
 One entry point, `gate check`:
 
-- Runs the project's check (`check:` lines in `skills.txt`, first runnable one wins; lint, types, tests, format).
+- Runs the project's check (`check:` lines in `.claude/skills.txt`; the first whose program is on `PATH`, run as an argument list without a shell; none means fail). The command covers lint, types, tests and format.
 - Runs the harness' own mechanical checks (below) as steps.
-- Output contract: exactly `OK` on success; otherwise the failing step names and the **last 60 lines** of its output plus a log path. Exit code non-zero on failure.
-- Records a stamp for the commit that passed: the hash of the committed content tree (`git rev-parse HEAD^{tree}`, so it does not change when only a commit message or commit id changes), plus the patch-id of the change against `origin/main`. A rebase onto a newer `origin/main` does change the content tree; the patch-id is what recognises the same change after that rebase. A failed check leaves no stamp. The gate therefore runs **after** the commit (and after the rebase), on exactly what will be pushed; amending or committing again invalidates the stamp.
+- Output contract: stdout is exactly `OK` on success (warnings and notes go to stderr); otherwise the failing step names and the **last 60 lines** of its output plus a log path. Exit code non-zero on failure.
+- Records a stamp for the commit that passed: the hash of the committed content tree (`git rev-parse HEAD^{tree}`, so it does not change when only a commit message or commit id changes), plus the patch-id of the change against `origin/main`. A rebase onto a newer `origin/main` does change the content tree; the patch-id is what recognises the same change after that rebase. `check` deletes the old stamp first, so a failed check leaves no stamp, and so does a dirty working tree: if `git status --porcelain` is not empty, before or after the check, `check` fails (ignore generated files in `.gitignore`), because the check would test files that the push does not carry. The gate therefore runs **after** the commit (and after the rebase), on exactly what will be pushed; amending or committing again invalidates the stamp.
 
 Subcommands worth having:
 
@@ -26,31 +26,50 @@ Subcommands worth having:
 | Step | Rule |
 |---|---|
 | backlog lint | every open `auto` row has acceptance naming a test, a command or a PASS verdict; backlog format check where `backlog-format: v1` |
-| commit subjects | Conventional Commits for the commits ahead of origin (so the commit exists before the gate runs) |
-| commit trailers | task ID in scope; `Task:` trailer; code commits carry an ID |
-| one task per session | a second task commit in a claimed session fails |
-| claim present | task commits without a claim warn |
+| commit subjects | Conventional Commits, types `feat fix refactor perf test docs build ci chore`, for the commits ahead of origin (so the commit exists before the gate runs); merge and `Revert "..."` subjects are skipped |
+| commit trailers | a commit with a task ID in its scope (such as `PX-3` or `T1.3`) needs `Task:` and `Claude-Session:` trailers (fail); a `feat`, `fix`, `refactor` or `perf` commit that changes code without an ID warns |
+| one task per session | `claim` notes the session id and task ID in a file under `.git/`; a later commit of that session with another ID fails |
+| claim present | a task ID with no claim commit on `origin/main` or `HEAD` warns |
+| secrets scan | keys and tokens in the added lines of the commits ahead of origin; a scan in CI after the push only detects, so a secret that got pushed must be rotated |
 | test-weakening guard | flags deleted test files and functions, fewer assertion lines, new skip/xfail/todo markers, trivial assertions; override with a `Tests-Weakened: <reason>` trailer; mode `warn` default |
 | workflow check | CI standard rules W1..W14 where `ci-standard: v1` |
 | agents check | agent file front matter rules where `agents-check: v1` |
 | quality ratchet | size (file over 2 MB, total over 80 MB) and complexity (over 15) may not grow versus a baseline file |
 | private-terms | configured words must not appear in tracked files; list comes from an env var or a file outside the repo |
-| red-main | refuse while the alert issue is open unless `Fixes-red:` trailer |
+| red-main | refuse while the alert issue is open unless `Fixes-red:` trailer; the issue has the label `alert` and a title starting `main is red:`; if it cannot be read (offline), let the push through |
 | budget report | prints `BUDGET:`/`HANDOFF:` lines; at the block limit refuses until the handoff file exists |
+
+Start with the project check and the stamp; then add the other steps one at a time, each new one as a warning until it has run clean (subjects and trailers are small enough to fail from the start).
+
+**`risk`** says yes for: CI files (`.github/`), dependency manifests and lock files, decision records (`adr/`, `decisions/`), any `risk:` glob of the project, or more than 400 changed lines outside tests, data and docs. `risk-label` adds the label when it says yes. **`verify`** re-runs in CI what needs no local state: forced push, commit subjects and trailers, secret-like files, and harness files changed by anything but a sync commit.
 
 ### Push hook rules
 
 `PreToolUse` on the shell tool denies:
 
 - `git push` to `main` unless a stamp already exists for the tree being pushed, or the same patch cleanly rebased onto a newer origin (same patch-id; CI checks the combination). The hook runs **before** the shell command, so it can only see a stamp written by an earlier call: the order is commit, rebase, `gate check` (its own call), then push;
-- any force push, and `--no-verify` style bypasses;
-- moving or deleting a release tag;
+- any force push, and bypasses (`--no-verify`, `commit -n`, `core.hooksPath`);
+- moving or deleting a release tag (`vX.Y.Z`);
 - reading or writing secret files (`.env`, key files, credentials);
 - waiting: `gh pr checks --watch`, `gh run watch`, `sleep` of 30 seconds or more, a second blocking CI-verdict call in the same session.
 
-Chaining `gate check && git push` in one call is only a convenience, and it works only if your hook is written to accept that exact chain (the shell then stops before the push when the check fails). Never `;` or a pipe: they push after a failed check. A hook that merely looks for a stamp refuses the chained form the first time, because the stamp does not exist yet when the hook runs. Test both forms. An optional second layer is a native `git pre-push` hook that applies the same stamp rule.
+Chaining `gate check && git push` in one call is only a convenience, and it works only if your hook is written to accept that exact chain: the whole command is `python3 .claude/untale/gate.py check` (your gate's path), `&&`, one `git push`, with nothing before, between or after (the shell then stops before the push when the check fails). Never `;` or a pipe: they push after a failed check. A hook that merely looks for a stamp refuses the chained form the first time, because the stamp does not exist yet when the hook runs. Test both forms. An optional second layer is a native `git pre-push` hook that applies the same stamp rule; it must let the claim commit through (only backlog rows change), because `claim` pushes before any check.
 
-**A guard hook must fail closed for the dangerous action.** In Claude Code a hook blocks a call only with exit code 2 (exit 1 is a non-blocking error); any other failure (the interpreter is missing, a crash, a timeout) is a non-blocking error and the call goes through. So the push hook command must test for its interpreter first: with it, it runs the checks as usual; without it, it refuses `git push` (exit code 2 and a reason on stderr) and lets every other command run, so a machine without the interpreter can still commit. Do not make every hook failure block everything: that locks the whole session out. Test both paths: no interpreter plus push is refused, no interpreter plus `ls` or `git commit` runs.
+### Defaults the hook needs
+
+Decide these once and test each.
+
+| Point | Default |
+|---|---|
+| Input and output | JSON on stdin with `tool_name` and `tool_input` (`command` for the shell tool, `file_path` for file tools). Exit 0 with no output allows; exit 2 with the reason on stderr denies |
+| Push to `main` | a `git push` whose destination is `main` (`main`, `refs/heads/main`, `+main`, `:main`, `HEAD` while on `main`), one with no refspec while on `main`, `--all` or `--mirror`. A command with `git` and `push` that you cannot parse, or one that uses `git -C`, `--git-dir` or `--work-tree`, counts too. The stamp is compared with the tree of the source ref |
+| Nested commands | split on `&&`, `\|\|`, `;`, `\|`, `&` and newlines, and treat quotes, backticks and `$(` as separators, so `bash -c "git push"` is seen; also read the command once with quotes simply removed, so `git push origin "main"` is seen, and apply both readings. String matching is not a sandbox: a push inside a script is invisible, and CI is the backstop |
+| Patch-id | `git diff $(git merge-base HEAD origin/main) HEAD \| git patch-id --verbatim`, first field (without `--verbatim` a whitespace-only edit keeps the old id). No `origin/main` or an empty diff gives an empty id, which never matches |
+| Stamp | a file at `git rev-parse --git-path gate-stamp` (per worktree, never tracked): tree hash, patch-id, `HEAD` sha |
+| Reword after the check | the tree stamp survives, so the hook runs the subject and trailer checks again at push time |
+| Secret files | `.env` and `.env.*` (not `.example` or `.sample`), `*.pem`, `*.key`, private SSH keys, `client_secret*.json`, `token.json`, files under `config/` with `secret` or `token` in the name; the project extends the list |
+
+**A guard hook must fail closed for the dangerous action.** In Claude Code a hook blocks a call only with exit code 2 (exit 1 is a non-blocking error); by default any other failure (the interpreter is missing, a crash, a timeout) is a non-blocking error and the call goes through. So the push hook command must test for its interpreter (by running it, `python3 -c ''`) and for its script file first: with both, it runs the checks; otherwise it refuses `git push` (exit code 2 and a reason on stderr) and lets every other command run, so a broken machine can still commit. The script test matters because `python3 missing.py` also exits 2, which reads as a deliberate deny of every matched command. For the refusal branch use only shell built-ins (a `while read` loop over stdin and `case` to spot `git` and `push`), so it does not depend on `cat` or `grep`. Claude Code 2.1.295 and later also accepts `"onFailure": "block"` on a hook, which turns a timeout or crash into a deny; it denies every matched command, not just pushes, so add it only if you accept that (checked 2026-12, hooks reference). Test: without the interpreter, and without the script, a push is refused while `ls` and `git commit` run.
 
 ## Session hooks
 

@@ -1,6 +1,6 @@
 # One change, start to finish
 
-Think of one order ticket going through the kitchen from [article 1](02-the-shape-of-an-agent-harness.md): a cook takes it, tastes the dish at the pass, and it goes out to the dining room. A harness is easiest to understand as a route. Here is one ordinary task going down it, and what would go wrong at each step if the step did not exist.
+Think of one order ticket going through the kitchen from [the map article](02-the-shape-of-an-agent-harness.md): a cook takes it, tastes the dish at the pass, and it goes out to the dining room. A harness is easiest to understand as a route. Here is one ordinary task going down it, and what would go wrong at each step if the step did not exist.
 
 **The task:** *"Add a dark-mode switch to the settings page."*
 
