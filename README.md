@@ -16,6 +16,8 @@ Agents are fast and forgetful. The harness replaces memory and discipline with m
 
 *One task from goal to `main`: first a risky change that merges by pull request, then what happens when CI turns red.*
 
+**New in 1.5:** [Quartermaster](docs/04-task-factory.md#one-writer-for-the-backlog-quartermaster), one writer for the task backlog, and a [guard for destructive commands](docs/03-gate-and-hooks.md#guard-for-destructive-commands). Both are optional.
+
 ## Who it fits
 
 **Proven here:** one person with several repositories, agents doing most of the implementation, trunk-based work, CI you control.
@@ -86,7 +88,7 @@ A specification of a harness plus eight agent skills, all text. The harness code
 ### Known limits
 - Several protections only warn or are instructions: code brought in by a rebase (G02), stale worker (F02), risk change pushed directly (F05), skip-CI commit (F06), missing workflow (C07), whole-try revert (R01), time limit for a hung check (G05), order of the handover steps (F13), agent weakening its own check (G07).
 - A local hook protects only sessions that load it; elsewhere the check is CI, after the push.
-- Deployment, data deletion, publishing, money and access are held by instructions only ([14](docs/14-delegation.md#the-table)). Keep the credentials away from the agent.
+- Deployment, money and access are held by instructions only, and so are data deletion and publishing apart from the commands the optional [guard](docs/03-gate-and-hooks.md#guard-for-destructive-commands) knows; it is not a security boundary ([14](docs/14-delegation.md#the-table)). Keep the credentials away from the agent.
 - Direct pushes are not reverted automatically. The revert path has little record: [article 01](docs/articles/01-agents-ran-my-pipeline.md) counted no reverts in its period, and the effect of automatic revert is not measured.
 - The numbers compare before and after while volume grew; some got worse, and cost per task is not shown ([11](docs/11-metrics.md)).
 - No evaluation results are published for the skills.

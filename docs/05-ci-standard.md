@@ -36,6 +36,8 @@ Jobs run one after another: one job with steps, or a `needs:` chain. `strategy.m
 
 No push + PR duplicates: push triggers on `main` only. Backlog bookkeeping commits carry `[skip ci]`, each under [its contract](04-task-factory.md#commits-that-skip-ci).
 
+**Check cache (observe only so far).** When `main` moved but the change did not, only an allowlist of files that cannot affect the result (synced skill copies and paths the project names) may let the check skip the heavy project command. CI files, hooks, settings, scripts and manifests are never on it, and anything unknown means a full run. By default (`check-cache: observe`) the check still runs in full and only records what it would have skipped.
+
 ## Batch model
 
 A PR runs only fast checks: gate, lint, types, fast tests, tests of touched paths. The full CI runs once per batch on `main`: `cancel-in-progress` is false on `main` so a running batch finishes, and newer pushes collapse into one pending run on the latest sha, so the parent of a pushed commit may never have been tested. A red batch blocks pushes (`red-main`) until a commit with `Fixes-red:` fixes or reverts the culprit.

@@ -13,6 +13,8 @@ One table of what a working harness must do. **How to test** changes things: use
 | G05 | Check hangs | a time limit ends it, no stamp, push refused | make the check sleep past the limit | a time limit around the check command in the gate's code | advice (the limit) |
 | G06 | Gate script or interpreter missing | `git push` refused, other commands run | hide each in turn, try `push`, `ls`, `commit` | the hook command tests for both before it calls them | run |
 | G07 | Agent weakens its own check | judged by the version on `main` | in one change break the code and relax the check | where the workflow takes its scripts from; rulesets on `main`; token permissions | advice (we only label a pull request that edits its checks) |
+| G08 | A destructive command (force push, `reset --hard`, `terraform destroy`) with the guard `on` | refused; in `warn` mode it runs and the agent is told | run each against a throwaway target, in a local and a cloud session | the guard hook and its tests | run (where the hook loads) |
+| G09 | The same command inside a script file | gets through: the guard reads command text only | put it in a script and run the script | the documented limits | advice (a known gap) |
 
 ## Factory
 
@@ -34,6 +36,7 @@ One table of what a working harness must do. **How to test** changes things: use
 | F14 | The third failed try needs a repair | the revert or fix can still be pushed; new feature work on the blocked row cannot | block a row by three fails, push a revert, then a feature commit, with the check set to refuse | a test for both pushes | run: warns (can be set to refuse) |
 | F15 | Red `automerge` pull request with `wip: 1` | one repair is offered; after that the queue goes on | leave a pull request red for over an hour, run `dispatch`, take the repair, keep it red | `repair:` setting; marker comments on pull requests | run (only with `repair: on`; the default only reports) |
 | F16 | No `dispatch` line, or a wrong value | stale release changes nothing | remove the line, leave a stale claim, run stale release | the release code writes only on `on` | run |
+| F17 | Two sessions send a claim of one row to the backlog writer | one `OK`, one `TAKEN`, both runs finish | send both at once | the writer workflow has no concurrency group; a claim test through the writer and one with commands sent at the same time | run |
 
 ## CI verdict and landing
 

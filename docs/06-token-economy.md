@@ -62,4 +62,6 @@ A small local model (summarize, extract, classify, log triage) runs on the owner
 
 No hooks load in multi-repo cloud threads, so they are not blocked; the daily report flags them instead (local sessions of 120+ calls, cloud sessions over a few dollars a day). Each cloud thread's cumulative usage is recorded at close.
 
+**Lifting the block.** Only the owner can, from a terminal of their own, by adding calls to the blocked session; the budget gate refuses that command when the agent sends it.
+
 <sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>

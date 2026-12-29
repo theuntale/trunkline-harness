@@ -58,7 +58,7 @@ Whenever anyone adds a skill (a project proposing one, a third-party skill), it 
 
 The sync runs nightly, once per project: it opens **one standing pull request per project** (the same branch is updated, not a new PR each night) with `automerge`, behind that project's own gate and queue. A project that holds the landing lock is skipped and synced next night; a project on a pinned version stays on it. A change a project needs today (a fix to revert, landing or the gate) is shipped by dispatching the sync for one project at a time right after it is on a green `main`; a label on the PR can do this automatically. A project with its own landing process is synced last, after its owner says `main` is quiet.
 
-The sync copies skills to every project that lists them, behind each project's own gate, and opens an issue on failure. Sync stamps are derived, not committed (committing them caused conflict cascades). A risky change (hooks, settings) is canaried on the project with the fastest CI first.
+The sync copies skills to every project that lists them, behind each project's own gate, and opens an issue on failure. The sync writes a stamp with the source version next to the copies and commits it with them; solve a conflict in it by running the sync again, not by hand. It also writes a short "Which skill when" table into the project's rules file, built from the skills that project lists. A risky change (hooks, settings) is canaried on the project with the fastest CI first.
 
 ## Usage tracking
 

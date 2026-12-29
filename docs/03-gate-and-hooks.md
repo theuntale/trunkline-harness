@@ -30,7 +30,8 @@ Subcommands worth having:
 | commit trailers | a commit with a task ID in its scope (such as `PX-3` or `T1.3`) needs `Task:` and `Claude-Session:` trailers (fail); a `feat`, `fix`, `refactor` or `perf` commit that changes code without an ID warns |
 | one task per session | `claim` notes the session id and task ID in a file under `.git/`; a later commit of that session with another ID fails |
 | claim present | a task ID with no claim commit on `origin/main` or `HEAD` warns |
-| secrets scan | keys and tokens in the added lines of the commits ahead of origin; a scan in CI after the push only detects, so a secret that got pushed must be rotated |
+| secrets scan | keys and tokens in the added lines of the commits ahead of origin; mode `secret-scan: warn\|fail\|off`, default `warn`; a scan in CI after the push only detects, so a secret that got pushed must be rotated |
+| risk without a test | a CI or risk-glob change without a test file or a `Pin-Waived: <reason>` trailer; mode `risk-pin: warn\|fail\|off` |
 | test-weakening guard | flags deleted test files and functions, fewer assertion lines, new skip/xfail/todo markers, trivial assertions; override with a `Tests-Weakened: <reason>` trailer, for a test that is really obsolete (nothing checks the reason); mode `warn` default |
 | workflow check | CI standard rules W1..W16 where `ci-standard: v1` |
 | agents check | agent file front matter rules where `agents-check: v1` |
@@ -53,9 +54,9 @@ Start with the project check and the stamp; then add the other steps one at a ti
 - reading or writing secret files (`.env`, key files, credentials);
 - waiting: `gh pr checks --watch`, `gh run watch`, `sleep` of 30 seconds or more, a second blocking CI-verdict call for the same sha, and a third in one session ([04](04-task-factory.md#ci-verdict)).
 
-This list does not cover deployment, data or infrastructure deletion, or publishing: [14](14-delegation.md#the-table) says what holds those. A refused call is reported and asked about, never [reached another way](14-delegation.md#a-step-is-refused).
+This list does not cover deployment, data or infrastructure deletion, or publishing: [14](14-delegation.md#the-table) says what holds those, and the optional [guard](#guard-for-destructive-commands) covers part of it. A refused call is reported and asked about, never [reached another way](14-delegation.md#a-step-is-refused).
 
-Chaining `gate check && git push` in one call is only a convenience, and it works only if your hook is written to accept that exact chain: the whole command is `python3 .claude/trunkline/gate.py check` (your gate's path), `&&`, one `git push`, with nothing before, between or after (the shell then stops before the push when the check fails). Never `;` or a pipe: they push after a failed check. A hook that merely looks for a stamp refuses the chained form the first time, because the stamp does not exist yet when the hook runs. Test both forms. An optional second layer is a native `git pre-push` hook that applies the same stamp rule; it must let through a commit that meets one of the [contracts for commits that skip CI](04-task-factory.md#commits-that-skip-ci), because `claim` pushes before any check.
+Chaining `gate check && git push` in one call is only a convenience, and it works only if your hook is written to accept that exact chain: the whole command is `python3 .claude/trunkline/gate.py check` (your gate's path), `&&`, one `git push`, with nothing before, between or after (the shell then stops before the push when the check fails). Never `;` or a pipe: they push after a failed check. A hook that merely looks for a stamp refuses the chained form the first time, because the stamp does not exist yet when the hook runs. Test both forms. A second layer is a native `git pre-push` hook that applies the push rules for `main` where session hooks do not load; ours is installed by `check` and `claim` and only warns by default (`push-guard: warn\|on\|off`). It must let through a commit that meets one of the [contracts for commits that skip CI](04-task-factory.md#commits-that-skip-ci), because `claim` pushes before any check. A push that changes only synced files (the skill copies and managed files) needs no stamp.
 
 ### Defaults the hook needs
 
@@ -104,6 +105,20 @@ Two rules over the results of one session: `same` (the last 3 failures have the 
 It stays a **warning**. Measured on 61 signals, labelled from their content by a model (Claude), not by a person, on the same logs the counting was tuned on: of the 57 with a clear label, precision 0.47 overall, 0.71 for `same`, 0.30 for `many`. Raising the thresholds only dropped real signals, so the gain came from changing what is counted. A rule may become a block only when at least 90 % of at least 30 labelled reports were real.
 
 Hooks load only when the session starts **inside** the project. A multi-repo cloud session has none, so CI re-checks the hook rules (`verify`) and is the real gate there.
+
+## Guard for destructive commands
+
+A second `PreToolUse` check on the shell tool, for commands that destroy something or leave the project. It is a safety net against mistakes, **not a security boundary**.
+
+| With `destructive-guard: on` | Commands |
+|---|---|
+| refused | force push (`--force-with-lease` passes), `git reset --hard`, `git clean -fd`, recursive `rm` of a filesystem root, home or system directory, `terraform destroy`, deleting a GitHub repository |
+| asks the person; **refused in a cloud session**, where a prompt would stall an unattended thread | `kubectl delete` (passes with an explicit local test `--context`), `DROP` and `TRUNCATE` sent through a database client (local and test databases pass), publishing a package, creating a published GitHub release or deleting a release |
+
+- **Modes:** `destructive-guard: off|warn|on`, default `warn`: the command **runs** and the agent is told. `destructive-allow: <rule>, ...` drops single rules for a project. The refusal tells the agent not to rewrite the command, and to hand it to the owner instead.
+- **What gets past it:** it reads the command text. A script file, a command held in a variable, an MCP tool or the PowerShell tool is not seen. `rm -rf` of a project folder is not a root and runs.
+- **It fails open:** an error inside the guard lets the command run. The push hook above does the opposite for a push.
+- **Cloud sessions:** permission rules and hooks in a repository's settings may not apply there (in our cloud threads with several repositories they did not). Put the guard into user-level settings from the environment's setup script, and test in your own environment that it fires (checked 2026-12, our sessions only). CI cannot replace it: a deleted cluster is not a commit.
 
 ## Settings written by sync
 

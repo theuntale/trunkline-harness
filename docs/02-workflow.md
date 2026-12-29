@@ -67,6 +67,10 @@ A classifier sees only part of it: it decides by **path and size only** and neve
 
 When CI on `main` finishes red, a workflow opens one issue labelled `alert` and `needs-owner` and closes it when main is green again. Only the result for the current head of `main` counts: results arrive in any order, and a late one for an older commit neither opens nor closes the alert. The alert lists the commits since the last green run (the newest 15), so that whoever fixes it sees the suspect range. A direct push is never reverted automatically: its author fixes or reverts it, and an unclear case goes to the owner. While the alert is open, the gate (set to `red-main: block`) refuses pushes unless a commit ahead of origin carries a `Fixes-red: <why>` trailer. Your own red push is yours: fix once or revert immediately. Never skip or weaken a test to get green; a quarantine exists only with proof that the test passed and failed on the same commit, a row that fixes it and an expiry; a guard flags deleted tests, removed assertions, new skip markers and `assert True`.
 
+**One owner per red `main`.** The session that starts fixing takes a time-limited claim on the alert (ours: 60 minutes); while it is live, another session's push waits, even one that says it fixes the red. The push rule warns by default and can be set to block.
+
+**Flaky tests.** Fix first. A test may be quarantined only with evidence of one green and one red run on the same commit, a backlog row that fixes it and an end date (ours: at most 21 days). It keeps running and is reported as ignored; after the date it fails again. Never skip it, loosen it or rerun until green.
+
 ### Automatic revert
 
 Where the project switches it on, the pipeline reverts a change that turned `main` red, without waiting for a person:
@@ -82,6 +86,8 @@ It never reverts a merge commit, a bot commit, a revert, or a commit that is not
 ## Branches and releases
 
 No pushed branch is left behind: merged PR branches are deleted (automerge does it; by hand otherwise), unmerged work is merged or removed. Releases are annotated SemVer tags `vX.Y.Z` on a green `main` commit; who decides what is in [04](04-task-factory.md#releases). Tags are never moved or deleted (deny rules enforce it in sessions that load them). Non-release markers use a prefix (`baseline/...`, `archive/...`), never `v`.
+
+A cloud session that may not delete branches saves unfinished work as files instead of pushing a backup branch: a bundle of the unpushed commits and a patch of the uncommitted changes in the project's shared folder, with a command that restores them.
 
 ## Long jobs: submit and exit
 

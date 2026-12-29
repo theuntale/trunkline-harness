@@ -20,9 +20,9 @@ Each control has a strength. Do not read a weaker one as a guarantee.
 
 | Threat | Control: strength |
 |---|---|
-| Agent deploys, deletes data, publishes or spends on its own | ask first ([14](14-delegation.md)): prose. No credentials for it in the agent's environment: blocks, by the system that holds the resource |
+| Agent deploys, deletes data, publishes or spends on its own | ask first ([14](14-delegation.md)): prose. The optional [command guard](03-gate-and-hooks.md#guard-for-destructive-commands), for the commands it knows: warns by default, blocks in `on` mode where its hook loads. No credentials for it in the agent's environment: blocks, by the system that holds the resource |
 | Agent pushes broken code | push hook with tree stamp: blocks. CI on `main`: detects. Automatic revert, where on, squash-merged PRs only: recovers |
-| Agent pushes a secret | scan in the gate: blocks a push to `main`; a pushed branch is only scanned in CI. Scan in CI: detects; a pushed secret is rotated, not just removed. Secret-file deny rules: blocks the usual ways, not a script that opens the file |
+| Agent pushes a secret | scan in the gate: warns by default, blocks a push to `main` in `fail` mode; a pushed branch is only scanned in CI. Scan in CI: detects; a pushed secret is rotated, not just removed. Secret-file deny rules: blocks the usual ways, not a script that opens the file |
 | Agent rewrites history | force-push deny: blocks. Main guard alert on a forced push or merge commit: detects |
 | Agent weakens tests to go green | test-weakening guard: warns by default, blocks in `fail` mode (override with `Tests-Weakened:`) |
 | Runaway sessions burning money | budget reminders: warns. Hard block at 200 calls: blocks. Daily runaway report: detects |
@@ -57,7 +57,7 @@ Keep the per-repository token separate from the central one: the central token r
 
 - It does not make agent output correct; it makes wrong code cheap to catch and cheap to undo. A migration, a sent message or deleted data is not code ([14](14-delegation.md#undoing-what-git-does-not-undo)).
 - It is not a sandbox. Hooks run with the user's rights; a determined or compromised agent can edit its own settings unless the platform's managed settings protect them. The gate, the hook scripts, the workflows and `skills.txt` are files the agent can commit, so a change to them can switch a guard off: treat it as a risk change and let `verify` in CI flag it, and see [the agent changing its own checks](03-gate-and-hooks.md#when-the-agent-changes-its-own-checks). Use OS-level isolation for untrusted work.
-- Hookless sessions (multi-repo cloud threads) skip local hooks; CI re-checks the rules, so the real gate is CI.
+- Hookless sessions (multi-repo cloud threads) skip project hooks and may skip project permission rules; CI re-checks the push rules, so the real gate for code is CI. Commands that never become a commit need a user-level hook or missing credentials.
 - Branch protection and rulesets depend on the plan and repository visibility ([03](03-gate-and-hooks.md#when-the-agent-changes-its-own-checks)). Without them the main guard is an after-the-fact alert, not prevention.
 
 ## Rules for the public export

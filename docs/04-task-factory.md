@@ -36,7 +36,7 @@ All are subcommands of one stdlib script, `factory`. Verdict lines are fixed so 
 |---|---|
 | `deps <ID>` | `DEPS: OK` / `NOT READY ... waiting on ...` / unknown. Dependencies: IDs, ranges, `repo#ID` across repos (sibling checkout, else API; unreachable counts as not done), decision IDs |
 | `next [--executor ...]` | first `todo` task of an allowed class whose deps are done, with `model=<m>`; `NEXT: none` |
-| `claim <ID> --by <thread>` | pushes a status-only commit marked `[skip ci]` to `main` before work: `CLAIM: OK`; second taker gets `TAKEN`; second claim in a session gets `REFUSED one task per session` |
+| `claim <ID> --by <thread>` | pushes a status-only commit marked `[skip ci]` to `main` before work: `CLAIM: OK`; second taker gets `TAKEN`; second claim in a session gets `REFUSED one task per session` (up to three rows named in one call count as one task) |
 | `sync` | fetch + rebase; a conflict confined to backlog rows keeps the local row and re-applies the claims on main; any other conflict aborts |
 | `release <ID>` / `--stale` | back to `todo` (dead thread); stale = older than `claim-ttl` (6 h). `--stale` frees only undelivered work ([below](#stale-claims)) |
 | `fail <ID>` | count one failed try; the third blocks the row ([retry limit](#retry-limit)) |
@@ -112,6 +112,8 @@ Being an ancestor of a green commit is not enough: a reverted commit stays an an
 | partial work | push the slice with a `Partial: <ID>` line, push the handoff file, then pause. The line keeps the row open on a green CI; the pause frees it for the next worker. A red slice still counts as a failed try |
 | part of a change removed by hand | not detected from history; the worker marks the row `reverted` or pauses it |
 
+Two settings keep a row out of the queue without changing its status: `reserved: <ID>` (a thread started by hand owns it, and can still claim it) and `hold: <ID> <reason>` (it waits for a date, the owner's machine, another repository or a decision).
+
 ### Claim lock
 
 The `in-progress` status is the first commit on `main`. Because the push is the lock, two dispatchers cannot start the same task and no database is needed. Where `main` takes only pull requests, the same lock can live on a [claims branch](factory-protected-main.md). `wip: N` caps claimed rows at once (default 1: trunk), `cap: N` caps claims per UTC day (default 4).
@@ -135,6 +137,17 @@ The claim lock stops a second start, not a late finish: worker A hangs, its clai
 ### Retry limit
 
 A task that keeps failing must not return to the queue forever. The row status carries `fails: N`, which `claim`, `release` and `pause` keep and `close` clears. `close` also runs on a red CI and counts one try for each open row the red commit itself names, whether or not a green run ever follows. Every counted commit is recorded, so a rerun or a repeated event adds nothing. `fail <ID>` counts a worker that gives up or a change that was reverted, and adds nothing when a red commit of the same claim is already counted. Not counted: runs whose jobs never started, and a commit whose run was replaced by a newer push. A limitation: a red inherited from somebody else's earlier commit is counted too. After two failures the next session gets the strong model; the third sets the row `blocked (<reason>)` for the owner. The third failure must not lock out the repair: the session that caused it still has to fix or revert. Ours lets a push through the ownership check for a row blocked by failed tries when every new commit naming the row is a revert or carries `Fixes-red:`; any other commit is reported as for any lost claim. A pause and a stale release are not counted; ours also names a row claimed three or more times without finishing, as a warning. Recommendation: count a stale release too, or a task that kills its session is retried without limit.
+
+## One writer for the backlog (Quartermaster)
+
+**Quartermaster** is the task broker for the backlog. Agents ask it to add, claim or close a task, and it makes the change for them, so two agents that ask it for the same task cannot both get it, and their edits do not overwrite each other. Optional, off by default (`backlog-writer: actions`); we run it in one repository so far, and have little record of it.
+
+- **How it runs:** the session starts a CI workflow on `main` with the command as data (never pasted into a shell line). The workflow reads the backlog from the latest `main`, applies one change and pushes one `[skip ci]` commit. The session waits for one answer line: `BACKLOG: OK`, `BACKLOG: REFUSED <why>` or `BACKLOG: PENDING` with the command to ask again.
+- **Why a lost race is safe:** the push is never forced. The loser reads `main` again and decides again, so the second claim of a row gets `TAKEN`. There is deliberately no CI concurrency group: GitHub keeps only one pending run per group and would drop commands.
+- **Commands:** add a row (next free number of its series), edit, done, block, reopen, claim, release, pause, fail. Repeating one changes nothing.
+- **Checks:** one known command and a valid task ID, a unique ID across backlog and archive, one-line cells without `|`, a checkable acceptance on `auto` rows, and `--owner-answered` to close or re-tag the owner's rows (the agent passes that flag, so it is an instruction, not proof).
+- **What it is not:** a lock on the file. The `close` and `tidy` jobs still write rows themselves, and whoever can push can still edit by hand. Whoever can start workflows can send commands.
+- **Cost and limits:** every command is a CI run and waits for a free runner (about 25 seconds in our trial; hosted minutes count). It cannot work where `main` takes no push; use the [claims branch](factory-protected-main.md) there. Remove the line to switch back.
 
 ## Worker protocol
 
@@ -211,7 +224,7 @@ The level is read from commits (`type!:`, a `BREAKING CHANGE` or `Release:` trai
 | publishing outside the project (public repository, announcement) | the owner |
 | a broken release | the next PATCH, never a moved tag |
 
-The release job runs once a day before the nightly sync and tags only if a shipped path changed since the last tag, `main` is green and no alert or landing lock is open. No tag on quiet days. An urgent fix can force a patch tag.
+The release job runs once a day before the nightly sync and tags only if a shipped path changed since the last tag, `main` is green and no alert or landing lock is open. No tag on quiet days. An urgent fix can force a patch tag. A new tag starts the sync at once; the nightly run is the backstop.
 
 **Projects choose a channel** with one line in `skills.txt`: `skills-version: main` (default, newest commit), `latest` (newest tag) or `vX.Y.Z` (pinned). Going back is a one-line PR; the sync then runs that tag's own sync tool and standard. A rollback to a release older than a skill fails loudly instead of leaving a half state. Switch projects to `latest` one at a time and watch two nightly syncs first.
 

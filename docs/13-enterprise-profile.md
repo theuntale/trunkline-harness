@@ -20,7 +20,7 @@ A company that wants agents to do real work on its code: first one small team, t
 | `automerge` label | used | not used where a person must approve |
 | Automatic revert | optional | stays optional; a revert is also a pull request, decide who approves it |
 
-In the business way the agent never pushes to `main` and never approves or merges its own work. Give agents their own identity (a GitHub App) so the author of a change and its approver are different accounts.
+In the business way the agent never pushes to `main` and never approves or merges its own work. This is a choice you set up, not what the harness does by default: branch protection and required approval enforce it. Give agents their own identity (a GitHub App) so the author of a change and its approver are different accounts.
 
 **The task factory and a protected `main`.** By default the factory pushes its claims to `main`. Where `main` requires pull requests, keep them on a separate branch instead: see [the specification](factory-protected-main.md). Task work then lands by pull request, and a task closes only after the merge with green CI.
 

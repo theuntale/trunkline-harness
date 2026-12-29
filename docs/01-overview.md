@@ -72,6 +72,9 @@ One small text file per project, `.claude/skills.txt`, one entry per line, `#` c
 | `budget: off` | remove the session budget hook |
 | `red-main: block\|warn\|off` | refuse pushes while main is red |
 | `test-guard: warn\|fail\|off` | test-weakening guard |
+| `secret-scan`, `push-guard`, `risk-pin: warn\|…\|off` | how strict the [gate and pre-push checks](03-gate-and-hooks.md#gate) are |
+| `destructive-guard: off\|warn\|on`, `destructive-allow:` | the [command guard](03-gate-and-hooks.md#guard-for-destructive-commands) |
+| `backlog-writer: actions` | [one writer](04-task-factory.md#one-writer-for-the-backlog-quartermaster) for the backlog |
 | `agents-check: v1`, `ci-standard: v1`, `private-terms: warn\|fail`, `quality: ...` | opt-ins to the mechanical checks |
 | skill names, one per line | skills copied into the project |
 

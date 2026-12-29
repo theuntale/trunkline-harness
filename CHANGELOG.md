@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+- New in 04: **Quartermaster**, one writer for the backlog. Agents ask it to add, claim or close a task and it makes the change, so two agents that ask for the same task cannot both get it. Optional; we run it in one repository.
+- New in 03: a guard for destructive and outward commands (force push, `reset --hard`, `terraform destroy`, `kubectl delete`, `DROP`, publishing). Warns by default, blocks in `on` mode; a script file or an MCP tool gets past it, and repository-level rules and hooks may not load in cloud sessions. 14 no longer calls it unbuilt (09, 10, 12: G08, G09, F17).
+- Described what was already running: one owner per red `main`, flaky-test quarantine (02); secret-scan and pre-push modes, risk-without-test warning, sync-only pushes (03); multi-row claims, `reserved:` and `hold:`, sync at once on a new tag (04); check cache (05); lifting the call limit (06); backup instead of a pushed branch (02).
+- Corrected: the secret scan warns by default (03, 10); sync stamps are committed (07); "the agent never pushes to `main`" is a setup choice of the business way, not the default (13).
+
 ## 1.4.1
 
 - Handing over unfinished work has one order: push the slice with a `Partial: <ID>` line, push the handoff file, then pause the row (02, 04, the `handoff` and `dev-factory` skills, the dispatcher and rules templates). Before, two texts gave different orders.

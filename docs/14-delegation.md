@@ -34,9 +34,9 @@ The level belongs to the **action**, not to the agent. The same session may writ
 | [Risk change](02-workflow.md#risk-changes) after the first release (the code change; publishing, giving access and deploying have their own rows) | 2 (business way: a person approves) | risk rule at the push: warns. Required approval on a protected `main`: blocks ([plan needed](13-enterprise-profile.md#free-tools-and-paid-controls)) |
 | Add or update a dependency or third-party code | 2, after reading what changed and pinning it; a new licence to accept is 3 | review and pin: prose. Actions pinned to a commit, workflow checker: blocks |
 | Change the gate, hooks, check configuration or workflows without weakening them | 2, judged by the version on `main` | weak until a check from `main` exists: [a label on the pull request](03-gate-and-hooks.md#when-the-agent-changes-its-own-checks): warns. A direct push of hook scripts or settings: detects where `verify` runs, else prose |
-| Deploy to production, run a migration on real data (writing one is a risk change), delete data or infrastructure | 3 | **prose** |
+| Deploy to production, run a migration on real data (writing one is a risk change), delete data or infrastructure | 3 | **prose**; the [command guard](03-gate-and-hooks.md#guard-for-destructive-commands) warns or blocks some of these commands |
 | Delete a repository, or a branch with unmerged work whose pull request nobody closed | 3 | **prose** |
-| Publish outside the project (public repository, package, announcement, a release users get; a tag your release job cuts inside the project is not this), send a message or post | 3 | **prose**. The export scan blocks private data in an export, not the decision to publish |
+| Publish outside the project (public repository, package, announcement, a release users get; a tag your release job cuts inside the project is not this), send a message or post | 3 | **prose**. The command guard covers package publishing and GitHub releases. The export scan blocks private data in an export, not the decision to publish |
 | Spend money, accept a licence, decide product canon or promises | 3 | **prose** |
 | Create, rotate or revoke keys; grant access; widen the agent's own permissions, switch off or weaken a guard | 3 | **prose** |
 | Revert or rewrite someone else's work | 3 (the [automatic revert](02-workflow.md#automatic-revert) a person switched on is not the agent's choice) | rewrite by force push: blocks locally. Revert: prose |
@@ -52,7 +52,7 @@ A rule can be argued with or missed; a key the agent does not have cannot be use
 - No production credentials and no delete rights in the agent's environment. Look at what a session really sees: environment variable names, signed-in command line tools, mounted folders.
 - Backups that the agent's credentials cannot delete, restored once to prove it.
 - Work on untrusted code or text runs in a sandbox. Avoid giving one session all three of: untrusted input, secrets, and a way to send data out.
-- Optional guard (a recommendation, we have not built it): `ask` or `deny` rules for the destructive and outward commands your project uses, with the [prompt](09-adopting-with-an-agent.md#prompts-to-give-your-agent). Command matching catches a mistake, not intent: the same program called by another path or from a script gets through ([permissions](https://code.claude.com/docs/en/permissions), checked 2026-12). Try `ask` in your unattended sessions before you rely on it.
+- Optional [command guard](03-gate-and-hooks.md#guard-for-destructive-commands) for destructive and outward commands, with the [prompt](09-adopting-with-an-agent.md#prompts-to-give-your-agent) to build it. Command matching catches a mistake, not intent: the same program called by another path or from a script gets through ([permissions](https://code.claude.com/docs/en/permissions), checked 2026-12). Try `ask` in your unattended sessions before you rely on it.
 
 ## When the agent must stop and ask
 
