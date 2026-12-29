@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.1
+
+- Handing over unfinished work has one order: push the slice with a `Partial: <ID>` line, push the handoff file, then pause the row (02, 04, the `handoff` and `dev-factory` skills, the dispatcher and rules templates). Before, two texts gave different orders.
+- New in 04: a red or conflicting `automerge` pull request can be offered for one repair (`repair:`, default `observe`); the weekly digest names those open over 24 hours.
+- Stale release writes only with `dispatch: on`. A record on the claims branch no longer comes back after the row changed twice. The repair of a row blocked by three failures is not refused.
+- 03: past the call limit the handoff file stays writable.
+- 04: the red-`main` alert judges only the current head; "not applicable" does not satisfy an acceptance that names a test; a late green of an older commit no longer closes a task that was reverted since; a missing workflow run can be set to hold the verdict.
+- 11: confirmed green among all commits next to the first-try rate, the length of the 26-28 December window, and the run that the record of 40 does not account for.
+- 04, 01: the dispatcher can stop taking new tasks while too many pull requests are open (`queue-max`).
+- 12: new scenarios F12-F16, C09, H03, H04; F04 and F10 follow the new order.
+
 ## 1.4.0
 
 - New [document 14](docs/14-delegation.md): what the agent may do alone, with a check, or not at all; how strong each control really is; when it must stop, and how it asks; a refused step, a leaked secret, damage outside the repository, undoing what Git does not undo, a text that tries to instruct the agent; new automation starts in observe.

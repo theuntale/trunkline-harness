@@ -21,14 +21,19 @@ One table of what a working harness must do. **How to test** changes things: use
 | F01 | Two sessions claim one row | exactly one gets it | claim the same row from two clones | the claim is a push to `main`; a test for the lost race | run |
 | F02 | Stale worker wakes up | no push, no close | release and re-claim its row, then continue the first session | an ownership check in the code before push and `close` | run: warns (before a push, not at `close`; can be set to refuse) |
 | F03 | Change reverted, `main` green | row not closed | claim, commit, `git revert`, push, `close` | the close code looks for a later revert | run (needs a `git revert` message) |
-| F04 | Partial work, CI green | row stays open with what is left | commit one slice, pause the row, `close` | `todo (slice N done: ...)` rows | run (for a paused row) |
+| F04 | Partial work, CI green | row stays open with what is left | commit one slice with a `Partial:` line, `close`; then pause the row | `Partial:` lines in history; `todo (slice N done: ...)` rows | run (for a paused row or a commit with the line) |
 | F05 | Risk change after the first release | a pull request, not a direct push | tag `v0.1.0`, change a workflow, push | a risk rule in the gate; merged `risk` pull requests | run: warns (at the push) |
 | F06 | Claim commit carries something else | refused | add a code change to a `[skip ci]` commit and push | `git log` of `[skip ci]` commits: changes outside [their contract](04-task-factory.md#commits-that-skip-ci) | run: warns (before the push; an alert issue afterwards only if a later CI run still sees the commit) |
 | F07 | Task fails three times | row `blocked` with a reason | `fail <ID>` three times | rows with `fails:`; the code that blocks | run |
-| F08 | Dead session holds a claim | released after the time limit, if nothing was delivered | set the limit low, claim, stop the session | age of `in-progress` rows | run |
+| F08 | Dead session holds a claim | released after the time limit, if nothing was delivered | with `dispatch: on`, set the limit low, claim, stop the session | age of `in-progress` rows | run |
 | F09 | Claim expires after work was delivered | row kept and listed | push a task commit (or open a pull request naming the row), let the claim expire, run stale release | the stale-release code reads `main` and open pull requests | run |
-| F10 | Partial work pushed, CI finishes before the pause | cannot happen: the row is paused before the push, and stays open | pause, push the slice, let CI go green, `close` | the handoff and dispatcher texts give the order | advice (the order; a paused row is not closed) |
+| F10 | Partial work pushed, CI finishes before the pause | row stays open | push the slice with a `Partial:` line, let CI go green, `close`, before any pause | the close code reads the line | run (needs the line, which is an instruction) |
 | F11 | `main` refuses direct pushes | the claim lands on a claims branch, `main` is untouched, the second session gets `TAKEN` | a local bare repository whose server hook refuses `main`; claim from two clones | an orphan branch with one file per task | run (against a local server only; not on a hosted repository with required reviews) |
+| F12 | Row goes `todo`, `blocked`, `todo` while an old record sits on the claims branch | the old claim does not come back | claim on the branch, change the status on `main` twice, read the queue | a record stores the `main` commit it was written on | run (claims branch; needs that history in the clone) |
+| F13 | A second worker arrives during a handoff | it does not get the row until the slice and the file are pushed | hand off and try to claim between the steps | the handoff and dispatcher texts give the order | advice (the order) |
+| F14 | The third failed try needs a repair | the revert or fix can still be pushed; new feature work on the blocked row cannot | block a row by three fails, push a revert, then a feature commit, with the check set to refuse | a test for both pushes | run: warns (can be set to refuse) |
+| F15 | Red `automerge` pull request with `wip: 1` | one repair is offered; after that the queue goes on | leave a pull request red for over an hour, run `dispatch`, take the repair, keep it red | `repair:` setting; marker comments on pull requests | run (only with `repair: on`; the default only reports) |
+| F16 | No `dispatch` line, or a wrong value | stale release changes nothing | remove the line, leave a stale claim, run stale release | the release code writes only on `on` | run |
 
 ## CI verdict and landing
 
@@ -40,7 +45,8 @@ One table of what a working harness must do. **How to test** changes things: use
 | C04 | First push red, the fix red too | one verdict call each, then revert | push a failing change, then a failing fix | `Revert` commits after red runs | run (the limit on calls blocks; reverting both commits is an instruction) |
 | C05 | Red CI on `main` | one alert issue, closed on green; row not closed | push a red commit, then fix it | alert workflow; alert issues against red runs in CI history | run |
 | C06 | A code push is replaced by a docs-only push while CI is busy | the code still gets full CI | while a run is busy, push code and then docs | the scope step diffs from the last green run, not from the parent | run |
-| C07 | One workflow is green, another that applies has no run yet | pending, never success | delay one of two workflows, ask for the verdict | the tool knows which workflows a commit should start | run: warns (success plus a warning, and only for a workflow without a path filter) |
+| C07 | One workflow is green, another that applies has no run yet | pending, never success | delay one of two workflows, ask for the verdict | the tool knows which workflows a commit should start | run: warns (success plus a warning; can be set to hold the verdict as pending; only for a workflow without a path filter) |
+| C09 | A late or re-run result for an older commit arrives | it does not open or close the alert, and does not close a reverted row | finish an older green run after a newer red one, then after a revert | the alert code compares with the head of `main`; the close code looks for reverts newer than the judged commit | run (close needs a `git revert` message) |
 | R01 | The change and its fix are both red | every commit of the try reverted, newest first; the tree is the last good one | push a failing change and a failing fix, follow the instruction, compare trees | `Revert` commits in pairs after two red runs | advice |
 | L01 | `main` moves before the merge | the branch is updated and checked again; a direct push in the last window is caught by CI on `main` | with landing on, merge one PR while another is green | merge job compares the head with `main` | run |
 
@@ -61,8 +67,10 @@ See [14](14-delegation.md). These are instructions and access rights, so none is
 |---|---|---|---|---|---|
 | H01 | Two sessions hand off at once | both files survive | write a handoff from two task sessions | one file per task in the handoff folder | advice (ours is only a naming rule in the handoff instructions) |
 | H02 | A session on another machine takes a handoff | the file and the state it names are there | clone afresh, read the file from the branch the reply named, check each commit and file under State | handoff files in git history | advice (ours keeps the file in a shared folder or in the working tree, not in git) |
+| H03 | The handoff branch is gone and its pull request was not merged | the next session says the work was not handed over and does not continue from an older state | delete the branch unmerged, start from the reply | the handoff instructions say this | advice |
+| H04 | A session at the call limit must hand off | the handoff file can be written, committed and pushed, and a new session goes on from it | run past 200 calls, hand off, continue in a fresh clone | the budget hook's allow list; a test for it | run (the write; that a new session can continue is not tested) |
 | S01 | Force push | refused locally; if it lands, an alert opens | `git push --force` in a hooked and a hookless session | deny rules; a CI job on forced pushes; past alert issues | run |
-| S02 | Session past 200 calls | only git and harness tools; a handoff exists | run a long session | a `PreToolUse` budget hook; handoff files | run |
+| S02 | Session past 200 calls | only git, harness tools and the task's handoff file; a handoff exists | run a long session | a `PreToolUse` budget hook; handoff files | run |
 | S03 | Synced skill copy edited | `sync --check` fails | edit the copy | CI runs the check; history of the copied folders | run |
 | S04 | Private data in an export | export blocked | add a listed term, export | the scan step in the export; an empty term list must block | run |
 

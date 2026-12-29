@@ -91,7 +91,7 @@ The same patch-id says that your change is the same, not that it behaves the sam
 | Hook | Event | Does | Blocking? |
 |---|---|---|---|
 | budget | `PostToolUse` | counts model calls and context size from the transcript increment; at 60 calls or 200k context adds a reminder to the model and a message to the user; at 100 calls or 266k says hand off now; repeats every 40 calls | never |
-| budget gate | `PreToolUse` | from 200 calls denies every tool except `git` and the harness scripts, tells the model to write a handoff and end; the handoff is written through a harness subcommand (for example `gate handoff`) or by allowing writes to the handoff folder; subagents are not blocked | yes |
+| budget gate | `PreToolUse` | from 200 calls denies every tool except `git` and the harness scripts, tells the model to write a handoff and end; the handoff file must stay writable, or the push check that asks for it can never pass: ours allows Read, Write and Edit of `handoffs/<name>.md` in the repository root or the project folder and nothing else (a harness subcommand also works); subagents are not blocked | yes |
 | stuck signal | `PostToolUse`, `PostToolUseFailure` | a pure counter over results (see below); warns the model, never blocks | warn only |
 | usage log | `PostToolUse` (Skill), `UserPromptExpansion`, failures, `SessionEnd` | appends skill events to a local JSONL; never prompts, arguments, output or paths | async |
 | token summary | `Stop` | writes one small JSON per session with counts only | async |

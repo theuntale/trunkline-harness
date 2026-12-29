@@ -62,8 +62,10 @@ One small text file per project, `.claude/skills.txt`, one entry per line, `#` c
 | `standard: v1` | project follows the standard; sync installs the managed files |
 | `check: <command>` | the project's own check, first one found on the machine is used |
 | `backlog:` / `archive:` / `backlog-format: v1` | where the task table lives |
+| `repair: observe\|on\|off` | offer a red or conflicting `automerge` pull request for one repair (default `observe`) |
 | `wip: N`, `cap: N` | claimed tasks at once, claims per day |
-| `dispatch: on\|off` | unattended dispatcher kill switch (default off); written out as `off`, it also stops stale release from changing rows |
+| `queue-max: N` | the dispatcher takes no new task while more than N pull requests that are not drafts are open |
+| `dispatch: on\|off` | unattended dispatcher kill switch (default off); stale release also changes rows only when it is `on` |
 | `ci-max-wait: N` | minutes a single blocking CI verdict call may wait (0 = never) |
 | `risk: <glob>` | extra risk paths |
 | `model: sonnet` | default model written into settings |

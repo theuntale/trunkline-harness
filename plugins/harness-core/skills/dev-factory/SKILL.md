@@ -32,7 +32,7 @@ Where `main` takes only pull requests (claims on a separate branch), never push 
 7. Red: fix once. Still red: revert every commit of yours since the claim, newest first, in one push; list the commits, never a range (add a `Fixes-red:` trailer if a red-`main` alert is open) and set the row `reverted` with the reason. Count failed tries on the row; at the third set it `blocked (<reason>)` for the owner. Never touch other commits, never skip or weaken a test.
 8. Report task, commit or pull request, verdict, what was not checked, open questions, at most three lesson lines. End the session.
 
-A finished session is not a finished task. The session may end with a pending verdict; the row stays open until CI of the commit is green. The project's close job marks it then; without such a job, the session that collects the verdict does. A commit that was reverted, or a row that was paused, is not closed by a green CI.
+A finished session is not a finished task. The session may end with a pending verdict; the row stays open until CI of the commit is green. The project's close job marks it then; without such a job, the session that collects the verdict does. A commit that was reverted or marked `Partial:`, or a row that was paused, is not closed by a green CI. A green CI with nothing to run does not meet an acceptance that names a test.
 
 ## Ask, do not do
 A step that cannot be undone or destroys data, gives more access or removes a protection, leaves the project (publish, send, pay, production), or would be a guess: set the row `blocked (<reason>)` and ask once, with the action, the target, the options, your recommendation and how to undo it. A yes covers only what was named. A refusal by a hook or permission rule is reported, never reached another way.
@@ -41,7 +41,7 @@ A step that cannot be undone or destroys data, gives more access or removes a pr
 - the row is closed with a green verdict on the pushed commit;
 - the verdict is still pending at the time limit: end with a note saying how to collect it;
 - the task needs an owner decision: set the row `blocked (<reason>)` and add an owner row (only a design question with a documented default goes on, as data marked "proposed"; never money, publishing or anything irreversible);
-- the session budget says to hand off: pause the row with what remains, then push the passing slice (in the other order a green CI can close the row; these pushes follow your own pause), write and push the task's handoff file, end.
+- the session budget says to hand off, in this order: push the passing slice with a `Partial: <ID>` line (green CI then keeps the row open), write and push the task's handoff file, pause the row with what remains, end. The pause is last because it frees the row.
 
 ## Dispatch
 One code task in progress per repository unless rows touch separate paths. A brief carries: task ID, the row, documents to read, the acceptance command, model class, one to three skills. Nothing ready or CI queued: stop and say so; do not invent work.

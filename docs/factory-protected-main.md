@@ -8,11 +8,11 @@ The [core factory](04-task-factory.md) takes a task by pushing a one-line claim 
 
 **Switch.** One setting names the claims branch, for example `factory-state`. Without it the factory behaves as before. `main` is not accepted as a name.
 
-**State.** An orphan branch holds one file per task, `claims/<ID>.json`, with four fields: the task ID, the status the backlog row on `main` showed when the record was written, the current status, and the `main` commit the claim started from.
+**State.** An orphan branch holds one file per task, `claims/<ID>.json`, with five fields: the task ID, the status the backlog row on `main` showed when the record was written, the current status, the `main` commit the claim started from, and the head of `main` when the record was written.
 
 **Lock.** To change a status: fetch the branch, apply the records to the backlog, decide, commit the new record on top of the branch tip, push without force. A rejected push means another writer was first: fetch and decide again, up to a fixed number of tries. Each commit carries a random line, so two writers never build the same commit.
 
-**Reading.** Every command that reads the queue applies the records first. A record counts only while the row on `main` still shows the recorded status; a merged change to the row wins. If the branch cannot be fetched, reading warns and claiming fails.
+**Reading.** Every command that reads the queue applies the records first. A record counts only while the row on `main` still shows the recorded status and has shown no other since it was written; a merged change to the row wins, also when a later change puts the old status back. A clone that cannot read that history cannot tell. If the branch cannot be fetched, reading warns and claiming fails.
 
 **Task work.** The agent works on a branch and opens a pull request with the task ID in the title. A person approves and merges. The agent never pushes to `main`, never approves its own work.
 

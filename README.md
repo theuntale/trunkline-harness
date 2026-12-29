@@ -28,7 +28,7 @@ The harness is free under Apache-2.0, commercial use included, without warranty.
 
 ## What moved
 
-First week of the harness against the last four days (five repositories, December 2026): commits green at first try on main went from 80.5 % (412 of 512) to 97.6 % (367 of 376), rework within 48 hours was 29.1 % (412 commits) then and 21.2 % (273 commits) now (two days of data, too few to call it an improvement), while merged pull requests grew from 8.4 to 103.5 a day. It did not all improve: median time from pull request to merge went from 3.6 to 11.4 minutes and the 90th percentile from 30.6 to 259.3 minutes. Period by period, including what got worse: [docs/11-metrics.md](docs/11-metrics.md#what-moved-day-by-day). A before-and-after comparison, not proof.
+First week of the harness against the last four days (five repositories, December 2026): commits green at first try on main went from 80.5 % (412 of 512) to 97.6 % (367 of 376) of the commits with a result (confirmed green among all commits: 66.3 % to 80.7 %), rework within 48 hours was 29.1 % (412 commits) then and 21.2 % (273 commits) now (two days of data, too few to call it an improvement), while merged pull requests grew from 8.4 to 103.5 a day. It did not all improve: median time from pull request to merge went from 3.6 to 11.4 minutes and the 90th percentile from 30.6 to 259.3 minutes. Period by period, including what got worse: [docs/11-metrics.md](docs/11-metrics.md#what-moved-day-by-day). A before-and-after comparison, not proof.
 
 ## Reviewing this repository
 
@@ -52,9 +52,9 @@ A specification of a harness plus eight agent skills, all text. The harness code
 |---|---|---|
 | No push to `main` without a passing check (where the hook loads) | [03](docs/03-gate-and-hooks.md) | G01, G03, G04, G06 (G02 only warns; G05, G07 are advice) |
 | One task has one owner, and delivered work is not handed out again | [04](docs/04-task-factory.md#claim-lock) | F01, F08, F09 (F02 only warns) |
-| Work reverted by `git revert`, or a paused row, is not marked done | [04](docs/04-task-factory.md#close) | F03, F04 (F10, R01 are advice) |
+| Work reverted by `git revert`, or a paused row, is not marked done | [04](docs/04-task-factory.md#close) | F03, F04, F10 (R01 is advice) |
 | The task lock works where `main` refuses direct pushes (local test server only) | [protected `main`](docs/factory-protected-main.md) | F11 |
-| No CI run found is pending, not success (a single missing workflow only warns) | [04](docs/04-task-factory.md#ci-verdict), [05](docs/05-ci-standard.md) | C01-C07 |
+| No CI run found is pending, not success (a single missing workflow only warns unless set otherwise) | [04](docs/04-task-factory.md#ci-verdict), [05](docs/05-ci-standard.md) | C01-C07 |
 | A session is cut off at a model-call limit (where the hook loads) | [06](docs/06-token-economy.md) | S02 |
 | Results over one month | [11](docs/11-metrics.md#what-moved-day-by-day) | definitions given; raw data is private |
 
@@ -84,7 +84,7 @@ A specification of a harness plus eight agent skills, all text. The harness code
 - Written for Claude Code and GitHub Actions. Automatic revert, landing and the dispatcher are optional.
 
 ### Known limits
-- Several protections only warn or are instructions: code brought in by a rebase (G02), stale worker (F02), risk change pushed directly (F05), skip-CI commit (F06), missing workflow (C07), whole-try revert (R01), time limit for a hung check (G05), pause before a partial push (F10), agent weakening its own check (G07).
+- Several protections only warn or are instructions: code brought in by a rebase (G02), stale worker (F02), risk change pushed directly (F05), skip-CI commit (F06), missing workflow (C07), whole-try revert (R01), time limit for a hung check (G05), order of the handover steps (F13), agent weakening its own check (G07).
 - A local hook protects only sessions that load it; elsewhere the check is CI, after the push.
 - Deployment, data deletion, publishing, money and access are held by instructions only ([14](docs/14-delegation.md#the-table)). Keep the credentials away from the agent.
 - Direct pushes are not reverted automatically. The revert path has little record: [article 01](docs/articles/01-agents-ran-my-pipeline.md) counted no reverts in its period, and the effect of automatic revert is not measured.
