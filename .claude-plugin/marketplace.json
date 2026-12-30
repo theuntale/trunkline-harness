@@ -3,7 +3,7 @@
   "owner": {
     "name": "TheUntale"
   },
-  "description": "Process skills from the trunkline harness. Text only, nothing to run.",
+  "description": "Process skills from Trunkline Harness. Text only, nothing to run.",
   "plugins": [
     {
       "name": "harness-core",

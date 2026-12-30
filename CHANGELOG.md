@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.6.0
+
+How to read the harness, and corrections. Nothing changes in how it works.
+
+- The project is called Trunkline Harness; the repository name, links and plugin ids are unchanged.
+- README: a new opening and words people search for; a pointer to BMAD Method for the planning before the backlog.
+- 12: every scenario now says how far it has been proven in our own repositories (Specified to Measured), and that a reader cannot verify the levels above Specified. No row is marked Observed or Measured.
+- Handoff (the `handoff` and `dev-factory` skills, the rules block, the dispatcher stub): past the block limit the handoff file comes first.
+- Red `main` (02): a green re-run does not prove that a test is flaky.
+- 03 and 12 (G03, G06): the commit subject rule runs at `check` and in CI, not at push; without the gate script file every command is refused.
+- 12 (G01, G03, G04, G08, G09, S01): the rows say where a refusal holds: in sessions that load the hook. The git hook only warns by default, and the guard covers only the command forms it knows.
+- 03: a claim of several rows covers all of them, and releasing one drops the record. 04: `add` recognises a repeated command by the task text. 07: `check:` lines and `ci-silent`.
+
 ## 1.5.1
 
 Corrections after an outside audit of 1.5.0: texts that promised more than the tools did, and tool behaviour that was fixed since.

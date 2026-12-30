@@ -1,6 +1,6 @@
 ---
 name: dev-factory
-description: "Run backlog tasks unattended: claim one row, test first, pass the gate, push, take the CI verdict, close or revert. Use when asked to take or implement a backlog task by ID, dispatch the next task, write a task row or close a factory session. Not for planning or design work."
+description: "Run backlog tasks unattended with AI coding agents: claim one row, test first, pass the gate, push, take the CI verdict, close or revert. Use when asked to take or implement a backlog task by ID, dispatch the next task, write a task row or close a factory session. Not for planning or design work."
 license: Apache-2.0
 metadata:
   copyright: "Copyright 2026 TheUntale, https://github.com/theuntale/trunkline-harness"
@@ -41,7 +41,7 @@ A step that cannot be undone or destroys data, gives more access or removes a pr
 - the row is closed with a green verdict on the pushed commit;
 - the verdict is still pending at the time limit: end with a note saying how to collect it;
 - the task needs an owner decision: set the row `blocked (<reason>)` and add an owner row (only a design question with a documented default goes on, as data marked "proposed"; never money, publishing or anything irreversible);
-- the session budget says to hand off, in this order: push the passing slice with a `Partial: <ID>` line (green CI then keeps the row open), write and push the task's handoff file, pause the row with what remains, end. The pause is last because it frees the row.
+- the session budget says to hand off, in this order: push the passing slice with a `Partial: <ID>` line (green CI then keeps the row open), write and push the task's handoff file, pause the row with what remains, end. The pause is last because it frees the row. Past the block limit of the session budget, write the handoff file first, then run the gate and push: the gate refuses a push without it.
 
 ## Dispatch
 One code task in progress per repository unless rows touch separate paths. A brief carries: task ID, the row, documents to read, the acceptance command, model class, one to three skills. Nothing ready or CI queued: stop and say so; do not invent work.

@@ -11,6 +11,8 @@ metadata:
 The next session has none of your context and may run on another machine. Write what it needs to act, nothing else.
 
 ## Steps
+Past the block limit of the session budget, write the handoff file first, then run the gate and push: the gate refuses a push without it. Then go on in the order below, skipping what is done.
+
 1. Save the work first: commit and push, or say exactly what is not saved. Uncommitted work in a temporary machine is lost. Backlog task: add a `Partial: <task ID>` line to that commit (and to its pull request body), so a green CI does not close the row.
 2. Write one file per task in the project's handoff folder, `handoffs/<task ID>.md` (a short topic name if there is no ID), replacing only that task's previous file, so parallel sessions do not overwrite each other. Never a temporary directory.
 3. Commit the file and push it through the gate, like any change: to the branch of the open pull request if there is one, else to the default branch (where that branch takes only pull requests, to your task branch). Leave the task ID out of the commit scope, so a close job does not count it as delivered work. A file that is only in the working tree is lost with a temporary machine. If the push is refused, put the whole handoff in your reply. Backlog task: only now pause the row. The order is slice, handoff, pause, because the pause frees the row.

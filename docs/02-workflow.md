@@ -76,7 +76,7 @@ When CI on `main` finishes red, a workflow opens one issue labelled `alert` and 
 Where the project switches it on, the pipeline reverts a change that turned `main` red, without waiting for a person:
 
 1. The commit of the oldest red run that decides the state of `main` is the candidate, and `main` was green before it. "Before" means the runs of its parent and, for a failed workflow the parent did not run (`[skip ci]`, path filters), that workflow's newest earlier run; if a `[skip ci]` commit in between changes code, a person decides. A result that is missing or not finished (collapsed into a batch run) counts as not green. With batched CI that is common.
-2. Before anything else, the failed jobs are **re-run once**. If the re-run passes, the test was flaky: the alert issue gets a comment and a `flaky` label with the link to the first attempt, and nothing is reverted.
+2. Before anything else, the failed jobs are **re-run once**. If the re-run passes, the failure did not repeat: the alert issue gets a comment and a `flaky` label with the link to the first attempt, and nothing is reverted. The label asks someone to look; a green re-run does not prove that a test is flaky, since a runner, network or setup fault looks the same.
 3. If the re-run fails in a different check than the first run, a person decides.
 4. The failing job is run once more on the commit it was compared with. Red there too: the change is not the cause, alert only.
 5. Otherwise a **revert pull request** is opened for the candidate commit and merges through the normal queue.

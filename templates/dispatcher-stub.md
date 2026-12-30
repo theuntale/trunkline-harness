@@ -15,6 +15,7 @@ Factory dispatcher run. Follow CLAUDE.md and the dev-factory skill.
    Never claim a second row. Never poll CI.
 4. If the usage limit hits mid-task: push the green slice with a "Partial: <ID>" line,
    push handoffs/<ID>.md, then factory pause <ID> --remaining "<what is left>", stop.
+   Past the block limit of the session budget, write the handoff file before the first push.
 5. Never take rows marked needs-owner or design. One task per run.
 6. Token rule: no PR subscriptions, no --watch; hand off at ~100 model calls.
 ```

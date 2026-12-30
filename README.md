@@ -1,6 +1,8 @@
-# trunkline
+# Trunkline Harness: a software factory harness for AI coding agents
 
-A written description of a **harness for working with coding agents**: how a solo developer with several repositories lets agents do the work while the human only decides.
+Trunkline Harness helps you run a software factory where AI agents write the code. Agents do the work. Deterministic checks verify it. Humans make the decisions.
+
+It is a written description of a **harness for AI coding agents** such as Claude Code, built for a solo developer with several repositories: a pre-push quality gate and hooks, a task backlog that agents claim from, CI rules, token budgets, agent skills and metrics.
 
 **This repository contains no code and nothing to run.** It is documentation and agent skills, all of it text (plus a few pictures without scripts: SVG and one GIF, and two small JSON manifests that only list the skills): the processes, the rules, the data formats and the wiring between skills, tasks, CI and metrics. The [process skills](plugins/harness-core/skills) can be installed as they are. For the mechanics (gate, task factory, hooks), point your own coding agent at these documents and let it write the scripts for your stack (see [adopting-with-an-agent](docs/09-adopting-with-an-agent.md)). You read what it wrote before you run it; the [security model](docs/10-security-model.md) explains why this is the safer way to take a harness.
 
@@ -8,7 +10,7 @@ A written description of a **harness for working with coding agents**: how a sol
 
 Reviewing it, as a person or an AI? [Start here](#reviewing-this-repository).
 
-## The idea in one paragraph
+## How the software factory works
 
 Agents are fast and forgetful. The harness replaces memory and discipline with mechanisms: a **gate** that must pass before every push to `main`, a **backlog** that agents claim from one task at a time, **CI verdicts** that agents react to instead of waiting for, **budgets** that stop runaway sessions, **skills** that carry know-how into every project, and **metrics** that show whether any of it works. The human sets goals, answers the questions no tool can check, and reads a short morning digest.
 
@@ -17,6 +19,8 @@ Agents are fast and forgetful. The harness replaces memory and discipline with m
 *One task from goal to `main`: first a risky change that merges by pull request, then what happens when CI turns red.*
 
 **New in 1.5:** [Quartermaster](docs/04-task-factory.md#one-writer-for-the-backlog-quartermaster), one writer for the task backlog, and a [guard for destructive commands](docs/03-gate-and-hooks.md#guard-for-destructive-commands). Both are optional.
+
+The harness starts at a backlog row. Planning before that (requirements, architecture, splitting into tasks) is yours to choose; [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) is one open option, which we have not run together with this harness.
 
 ## Who it fits
 
@@ -48,7 +52,7 @@ A specification of a harness plus eight agent skills, all text. The harness code
 [01](docs/01-overview.md) parts and roles, [02](docs/02-workflow.md) one change, [04](docs/04-task-factory.md) queue and verdicts, [03](docs/03-gate-and-hooks.md) gate and hooks, [14](docs/14-delegation.md) what the agent may do, [12](docs/12-conformance.md) what must hold, [10](docs/10-security-model.md) threats. A worked example: [one change, start to finish](docs/articles/03-life-of-one-change.md).
 
 ### Claims and how to check them
-[12](docs/12-conformance.md) marks each scenario `run`, `run: warns` or `advice` as the author's own statement about a private implementation. [10](docs/10-security-model.md) grades controls: prose, warns, detects, blocks, recovers.
+[12](docs/12-conformance.md) marks each scenario `run`, `run: warns` or `advice` as the author's own statement about a private implementation, and says how far each one has been proven there (Specified to Measured). [10](docs/10-security-model.md) grades controls: prose, warns, detects, blocks, recovers.
 
 | Claim | Specified in | Check |
 |---|---|---|

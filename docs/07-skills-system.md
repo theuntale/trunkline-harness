@@ -84,7 +84,7 @@ The managed `CLAUDE.md` block is deliberately short (it is re-read every call); 
 
 ## Settings in `skills.txt`
 
-Besides skill names, `.claude/skills.txt` holds one `key: value` line per setting. The common ones, with what a project gets when the line is absent:
+Besides skill names, `.claude/skills.txt` holds one `key: value` line per setting (`check:` may be repeated: the first whose program is found runs). The common ones, with what a project gets when the line is absent:
 
 | Line | Default | What it does |
 |---|---|---|
@@ -102,6 +102,7 @@ Besides skill names, `.claude/skills.txt` holds one `key: value` line per settin
 | `landing: observe\|on\|off` | `observe` | merge only a head that contains `main` |
 | `auto-revert: observe\|on\|off` | `observe` | [automatic revert](02-workflow.md#automatic-revert) |
 | `ci-max-wait: <minutes>` | 9 | cap of the one blocking CI wait |
+| `ci-silent: warn\|pending` | `warn` | a push workflow with no run: named only, or holds the [verdict](04-task-factory.md#ci-verdict) as pending |
 | `backlog-writer: actions` | off | [Quartermaster](04-task-factory.md#one-writer-for-the-backlog-quartermaster) |
 | `skills-version: main\|latest\|vX.Y.Z` | `main` | which release the project follows |
 
