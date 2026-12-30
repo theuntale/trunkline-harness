@@ -82,6 +82,31 @@ Tasks and skills meet in three places:
 
 The managed `CLAUDE.md` block is deliberately short (it is re-read every call); everything detailed lives in skills that load on demand.
 
+## Settings in `skills.txt`
+
+Besides skill names, `.claude/skills.txt` holds one `key: value` line per setting. The common ones, with what a project gets when the line is absent:
+
+| Line | Default | What it does |
+|---|---|---|
+| `check: <command>` | none: the gate fails | the project's check ([03](03-gate-and-hooks.md#gate)) |
+| `red-main: block\|warn\|off` | `warn` | pushes while `main` is red ([02](02-workflow.md#red-main)) |
+| `secret-scan: warn\|fail\|off` | `warn` | secret scan in the gate |
+| `risk-pin: warn\|fail\|off` | `warn` | a risky change without a test |
+| `destructive-guard: off\|warn\|on` | `warn` | [guard for destructive commands](03-gate-and-hooks.md#guard-for-destructive-commands) |
+| `check-cache: off\|observe\|on` | `observe` | reuse of a passed check |
+| `dispatch: on` | off | unattended [dispatcher](04-task-factory.md#dispatcher) and writing stale release |
+| `wip: N`, `cap: N` | 1, 4 | claimed rows at once, claims per day |
+| `claim-ttl: <hours>` | 6 | when a claim counts as stale |
+| `repair: observe\|on\|off` | `observe` | [stuck pull requests](04-task-factory.md#stuck-pull-requests) |
+| `queue-max: N` | off | no new task while more pull requests are open |
+| `landing: observe\|on\|off` | `observe` | merge only a head that contains `main` |
+| `auto-revert: observe\|on\|off` | `observe` | [automatic revert](02-workflow.md#automatic-revert) |
+| `ci-max-wait: <minutes>` | 9 | cap of the one blocking CI wait |
+| `backlog-writer: actions` | off | [Quartermaster](04-task-factory.md#one-writer-for-the-backlog-quartermaster) |
+| `skills-version: main\|latest\|vX.Y.Z` | `main` | which release the project follows |
+
+A mode line that is missing or misspelled gives its default, so a rule does not start to fail by surprise.
+
 How to share one set of skills across projects, people and tools (marketplace, synced copies, submodule, shared folder, organisation settings, an `AGENTS.md` index), with a table to choose a way: [SHARING.md](https://github.com/theuntale/scriptless-devops-skills/blob/main/docs/SHARING.md).
 
 <sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness</sub>

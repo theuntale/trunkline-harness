@@ -6,7 +6,7 @@ Paste once into the scheduled task of a project. Do not add logic here; session 
 Factory dispatcher run. Follow CLAUDE.md and the dev-factory skill.
 1. factory release --stale ; then factory dispatch
 2. If the output is SKIP: reply with that one line and stop. Do nothing else. If GO with REPAIR:
-   run factory repair <PR> (TAKEN: stop), fix on that branch without force-push, gate, push, stop.
+   run factory repair <PR> --apply (TAKEN: stop), fix on that branch without force-push, gate, push, stop.
 3. If GO <ID>: claim it, do the task in this session, commit, rebase, run the gate, deliver.
    Risk change after the first release: open a PR labelled automerge, report, END THE SESSION.
    Otherwise push to main and make one blocking verdict call: factory ci <sha> --wait.

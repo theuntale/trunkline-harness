@@ -36,12 +36,12 @@ All are subcommands of one stdlib script, `factory`. Verdict lines are fixed so 
 |---|---|
 | `deps <ID>` | `DEPS: OK` / `NOT READY ... waiting on ...` / unknown. Dependencies: IDs, ranges, `repo#ID` across repos (sibling checkout, else API; unreachable counts as not done), decision IDs |
 | `next [--executor ...]` | first `todo` task of an allowed class whose deps are done, with `model=<m>`; `NEXT: none` |
-| `claim <ID> --by <thread>` | pushes a status-only commit marked `[skip ci]` to `main` before work: `CLAIM: OK`; second taker gets `TAKEN`; second claim in a session gets `REFUSED one task per session` (up to three rows named in one call count as one task) |
+| `claim <ID> --by <thread>` | pushes a status-only commit marked `[skip ci]` to `main` before work: `CLAIM: OK`; second taker gets `TAKEN`; second claim in a session gets `REFUSED one task per session` (up to three rows named in one call count as one task; the call is not all or nothing: if one row is `TAKEN`, the others stay claimed) |
 | `sync` | fetch + rebase; a conflict confined to backlog rows keeps the local row and re-applies the claims on main; any other conflict aborts |
-| `release <ID>` / `--stale` | back to `todo` (dead thread); stale = older than `claim-ttl` (6 h). `--stale` frees only undelivered work ([below](#stale-claims)) |
+| `release <ID>` / `--stale` | back to `todo` (dead thread); stale = older than `claim-ttl` (6 h). `--stale` frees undelivered work and pauses a row with only a partial slice ([below](#stale-claims)) |
 | `fail <ID>` | count one failed try; the third blocks the row ([retry limit](#retry-limit)) |
 | `pause <ID> --remaining "..."` | usage limit hit: record what is left and free the row. The last step, after the slice and the handoff file are pushed |
-| `repair <PR>` | take the one repair attempt of a [stuck pull request](#stuck-pull-requests); a second taker gets `TAKEN` |
+| `repair <PR> --apply` | take the one repair attempt of a [stuck pull request](#stuck-pull-requests); a later taker gets `TAKEN`; without `--apply` it only reports |
 | `ci [sha] [--wait]` | [verdict](#ci-verdict) over **every** push workflow of the commit: exit 0, 1 or 2. `--wait` blocks silently for the p90 recorded duration x1.25+1, capped by `ci-max-wait` (default 9 min); a superseded cancelled run on a collapsed main sha reports the batch run |
 | `lint [--changed]` | acceptance lint for open `auto` rows |
 | `format` | BF-v1 check |
@@ -57,7 +57,7 @@ All are subcommands of one stdlib script, `factory`. Verdict lines are fixed so 
 | `todo` | `in-progress` | `claim` | taken |
 | `in-progress` | `in-progress` | pull request open, or CI pending | kept |
 | `in-progress` | `done` | `close`, all [conditions](#close) hold | ends |
-| `in-progress` | `todo` | `release`; a stale claim with nothing delivered; `pause` after a finished slice (`todo (slice 1 done: ...)`) | ends |
+| `in-progress` | `todo` | `release`; a stale claim with nothing delivered, or only a `Partial:` slice; `pause` after a finished slice (`todo (slice 1 done: ...)`) | ends |
 | `in-progress` | `blocked` | owner decision needed; third failed try | ends |
 | `in-progress` | `reverted` | the worker took its own change back | ends |
 | `blocked` | `todo` | the owner answered or removed the blocker | none |
@@ -67,11 +67,13 @@ All are subcommands of one stdlib script, `factory`. Verdict lines are fixed so 
 
 ### Stale claims
 
-`release --stale` frees a claim only when nothing was delivered. It keeps and lists a row that has a commit on `main` since the claim (unless reverted) or an open pull request that names it in the title or a `Task:` line. When `main` or GitHub cannot be read, it releases nothing. It writes only with `dispatch: on`: with no line, `off` or any other value it only lists, and `release <ID>` still frees one row by hand.
+`release --stale` frees a claim when nothing was delivered. It keeps and lists a row that has a commit on `main` since the claim (unless reverted) or an open pull request that names it in the title or a `Task:` line. When `main` or GitHub cannot be read, it releases nothing. It writes only with `dispatch: on`: with no line, `off` or any other value it only lists, and `release <ID>` still frees one row by hand.
+
+A session that dies after it pushed a `Partial:` slice and before it paused the row does not leave it stuck: when that slice is the only work since the claim, stale release does the pause itself (`todo (paused: ...)`, with the slice's sha). An open pull request that names the row still keeps it.
 
 ### Stuck pull requests
 
-A red or conflicting `automerge` pull request holds a `wip` slot while no session works on it. The setting `repair: observe|on|off` (default `observe`, a note under the dispatch verdict) covers open pull requests labelled `automerge` that name an open row in the title, come from a branch of the same repository and have had no CI activity for an hour. With `on`, the dispatcher offers one before any new row, even when `wip`, `cap` or the queue limit is reached. The session runs `repair <PR>`, which leaves a marker comment so that no second session takes it, fixes the same branch without a force push and ends. If the pull request is still stuck after that push, or nothing was pushed within `claim-ttl`, the row stops holding a slot, the automerge job labels the pull request `needs-owner`, and the queue goes on. A draft, a fork or a pull request without the label is not offered.
+A red or conflicting `automerge` pull request holds a `wip` slot while no session works on it. The setting `repair: observe|on|off` (default `observe`, a note under the dispatch verdict) covers open pull requests labelled `automerge` that name an open row in the title, come from a branch of the same repository and have had no CI activity for an hour. With `on`, the dispatcher offers one before any new row, even when `wip`, `cap` or the queue limit is reached. The session runs `repair <PR> --apply`, which looks for a marker comment and, finding none, writes one, so that a later session does not take the same pull request. The look and the write are two calls, not a lock: two sessions started at the same moment can both pass, and one dispatcher per project makes that unlikely. The session fixes the same branch without a force push and ends. If the pull request is still stuck after that push, or nothing was pushed within `claim-ttl`, the row stops holding a slot, the automerge job labels the pull request `needs-owner`, and the queue goes on. A draft, a fork or a pull request without the label is not offered.
 
 ### CI verdict
 
@@ -106,7 +108,7 @@ Being an ancestor of a green commit is not enough: a reverted commit stays an an
 
 | Case | Result |
 |---|---|
-| squash merge | the squashed commit carries the task ID; branch shas are not on `main` and are not used |
+| squash merge | the squashed commit carries the task ID; branch shas are not on `main` and are not used. A `Partial:` line survives only if the squash message keeps it: set the repository's default squash message to the commit messages (ours; our automerge sets no message of its own) or to the pull request body with the line in it. With a blank message the line is lost and a green CI closes the row |
 | several commits of one task | all must still stand; if one is reverted, the row stays open until it is fixed forward |
 | fix forward after a red commit | a later green `main` closes the row |
 | partial work | push the slice with a `Partial: <ID>` line, push the handoff file, then pause. The line keeps the row open on a green CI; the pause frees it for the next worker. A red slice still counts as a failed try |
@@ -124,11 +126,12 @@ Some bookkeeping goes to `main` marked `[skip ci]`. Each kind has its own contra
 
 | Commit | May change |
 |---|---|
-| status (`claim`, `release`, `pause`, `fail`, `close`) | backlog files only, and only the status of one row |
+| status (`claim`, `release`, `pause`, `fail`, `close`; `done`, `block` and `reopen` through [Quartermaster](#one-writer-for-the-backlog-quartermaster)) | backlog files only, and only the status of one row |
+| edit (Quartermaster) | backlog files only: task, acceptance, priority, depends or tag of one open row |
 | intake | one new row with a new ID, and its new task file; no existing row |
 | tidy | changelog fragments folded into the changelog, done rows moved to the archive unchanged |
 
-Build each from the latest `main` plus that one edit, never from the working tree. Such a push starts no workflow, so nothing checks it at that moment. Ours has two looks, both for code, CI and harness files only: the gate warns before the push, and the alert job, when a later CI run of `main` finishes, reads the newest 20 commits and opens an issue for a marked one. That second look can miss a commit (no later run, or `main` has moved on by then), and neither look compares a commit with its contract. Recommendation: check the contract before the push, and let a scheduled job read every marked commit since its last pass.
+Build each from the latest `main` plus that one edit, never from the working tree. Such a push starts no workflow, so nothing checks it at that moment. Ours has two looks, both for code, CI and harness files only: the gate warns before the push, and the alert job, when a later CI run of `main` finishes, reads the newest 20 commits and opens an issue for a marked one. That second look can miss a commit (no later run, or more than 20 commits since), and neither look compares a commit with its contract. Recommendation: check the contract before the push, and let a scheduled job read every marked commit since its last pass.
 
 ### Stale worker
 
@@ -136,15 +139,15 @@ The claim lock stops a second start, not a late finish: worker A hangs, its clai
 
 ### Retry limit
 
-A task that keeps failing must not return to the queue forever. The row status carries `fails: N`, which `claim`, `release` and `pause` keep and `close` clears. `close` also runs on a red CI and counts one try for each open row the red commit itself names, whether or not a green run ever follows. Every counted commit is recorded, so a rerun or a repeated event adds nothing. `fail <ID>` counts a worker that gives up or a change that was reverted, and adds nothing when a red commit of the same claim is already counted. Not counted: runs whose jobs never started, and a commit whose run was replaced by a newer push. A limitation: a red inherited from somebody else's earlier commit is counted too. After two failures the next session gets the strong model; the third sets the row `blocked (<reason>)` for the owner. The third failure must not lock out the repair: the session that caused it still has to fix or revert. Ours lets a push through the ownership check for a row blocked by failed tries when every new commit naming the row is a revert or carries `Fixes-red:`; any other commit is reported as for any lost claim. A pause and a stale release are not counted; ours also names a row claimed three or more times without finishing, as a warning. Recommendation: count a stale release too, or a task that kills its session is retried without limit.
+A task that keeps failing must not return to the queue forever. The row status carries `fails: N`, which `claim`, `release` and `pause` keep and `close` clears. `close` also runs on a red CI and counts one try for each open row the red commit itself names, whether or not a green run ever follows. Every counted commit is recorded, so a rerun or a repeated event adds nothing. `fail <ID>` counts a worker that gives up or a change that was reverted, and adds nothing when a red commit of the same claim is already counted, or when the row already counts a failure and has not been claimed since (one try is one claim, so a repeated command is harmless). Not counted: runs whose jobs never started, and a commit whose run was replaced by a newer push. A limitation: a red inherited from somebody else's earlier commit is counted too. After two failures the next session gets the strong model; the third sets the row `blocked (<reason>)` for the owner. The third failure must not lock out the repair: the session that caused it still has to fix or revert. Ours lets a push through the ownership check for a row blocked by failed tries when every new commit naming the row is a revert or carries `Fixes-red:`; any other commit is reported as for any lost claim. A pause and a stale release are not counted; ours also names a row claimed three or more times without finishing, as a warning. Recommendation: count a stale release too, or a task that kills its session is retried without limit.
 
 ## One writer for the backlog (Quartermaster)
 
-**Quartermaster** is the task broker for the backlog. Agents ask it to add, claim or close a task, and it makes the change for them, so two agents that ask it for the same task cannot both get it, and their edits do not overwrite each other. Optional, off by default (`backlog-writer: actions`); we run it in one repository so far, and have little record of it.
+**Quartermaster** is the task broker for the backlog. Agents ask it to add, claim or close a task, and it makes the change for them, so two agents that ask it for the same task cannot both get it. Changes to different rows, or to different fields of one row, are all kept; two edits of the same field are not compared, and the later one wins. Optional, off by default (`backlog-writer: actions`); we run it in one repository so far, and have little record of it.
 
-- **How it runs:** the session starts a CI workflow on `main` with the command as data (never pasted into a shell line). The workflow reads the backlog from the latest `main`, applies one change and pushes one `[skip ci]` commit. The session waits for one answer line: `BACKLOG: OK`, `BACKLOG: REFUSED <why>` or `BACKLOG: PENDING` with the command to ask again.
+- **How it runs:** the session starts a CI workflow on `main` with the command as data (never pasted into a shell line). The workflow reads the backlog from the latest `main`, applies one change and pushes one `[skip ci]` commit. The session waits for one answer line: `BACKLOG: OK`, `BACKLOG: REFUSED <why>` or `BACKLOG: PENDING` with the command to ask again. `OK` says what was done (`added X-12`, so the new ID comes back here). For `claim`, `release`, `pause` and `fail` the factory's own verdict follows, one per row joined by ` / `; so `REFUSED` on a call that named several rows does not mean that nothing changed.
 - **Why a lost race is safe:** the push is never forced. The loser reads `main` again and decides again, so the second claim of a row gets `TAKEN`. There is deliberately no CI concurrency group: GitHub keeps only one pending run per group and would drop commands.
-- **Commands:** add a row (next free number of its series), edit, done, block, reopen, claim, release, pause, fail. Repeating one changes nothing.
+- **Commands:** add a row (next free number of its series), edit, done, block, reopen, claim, release, pause, fail. Sending a command again does not apply it twice; for `fail`, one try is one claim ([retry limit](#retry-limit)). A partly refused claim of several rows leaves the other rows claimed and recorded as the session's; release what you will not do.
 - **Checks:** one known command and a valid task ID, a unique ID across backlog and archive, one-line cells without `|`, a checkable acceptance on `auto` rows, and `--owner-answered` to close or re-tag the owner's rows (the agent passes that flag, so it is an instruction, not proof).
 - **What it is not:** a lock on the file. The `close` and `tidy` jobs still write rows themselves, and whoever can push can still edit by hand. Whoever can start workflows can send commands.
 - **Cost and limits:** every command is a CI run and waits for a free runner (about 25 seconds in our trial; hosted minutes count). It cannot work where `main` takes no push; use the [claims branch](factory-protected-main.md) there. Remove the line to switch back.
@@ -159,17 +162,18 @@ A scheduled routine (one per project, a stub prompt pasted once; logic lives in 
 
 - `DISPATCH: SKIP (<reason>)`: print it and stop. Skip reasons in order: kill switch off (default), quiet hours, content lane, usage-limit pause cooling down (default 5 h), then (with `repair: on`) a [stuck pull request](#stuck-pull-requests) is offered, else: too many open pull requests (more than `queue-max` that are not drafts; off without the setting, and passed when GitHub cannot be read), wip reached, daily cap reached, nothing ready (needs-owner, design and local rows are never taken).
 - `DISPATCH: GO <ID> <title> model=<m> rules: ...`: claim, do the task, deliver it by the [route](02-workflow.md#delivery) of the change (the dispatcher does not choose it), end the session. The next run takes the next row in a fresh session.
+- `DISPATCH: GO <ID> REPAIR PR #<n> (branch <name>: <why>) model=<m> ...` (only with `repair: on`): take it with `repair <n> --apply` (`TAKEN`: stop), fix that branch without a force push, run the gate, push, end. No new row.
 
 Templates: [templates/dispatcher-stub.md](../templates/dispatcher-stub.md). A single-machine cross-repo variant decides for all repos in one pass and adds a usage-limit check and a local-model route; it prints `START <ID>`, `PAUSED (limit)`, `LOCAL <ID>`, `SKIP (reason)` and is dry-run by default.
 
-Failure modes: usage limit (row paused, cooldown), overlapping runs (loser gets TAKEN), dead session holding a claim (stale release after TTL, unless it delivered), [stale worker](#stale-worker) waking up, a task that fails again and again ([retry limit](#retry-limit)), red CI after push (same session fixes or reverts; red main opens an alert), routine cannot clone the repo (session fails to start; check in a pilot).
+Failure modes: usage limit (row paused, cooldown), overlapping runs (loser gets TAKEN), dead session holding a claim (stale release after TTL, unless it delivered a finished change), [stale worker](#stale-worker) waking up, a task that fails again and again ([retry limit](#retry-limit)), red CI after push (same session fixes or reverts; red main opens an alert), routine cannot clone the repo (session fails to start; check in a pilot).
 
 ## CI-side automation (all deterministic, no model)
 
 | Job | Trigger | Does |
 |---|---|---|
 | automerge | label `automerge`, workflow_run | squash-merges a PR when every workflow on its head is green and (with landing on, below) its head already contains `main`; deletes the head branch. With `repair: on`, labels `needs-owner` a PR whose one repair failed |
-| alert | CI on main finishes red | one issue per incident, closed when green; scheduled workflows get their own alert issue |
+| alert | CI on main finishes red | one issue per incident, closed when green; scheduled workflows get their own alert issue. It judges each workflow's newest run, not only the head of `main` ([red main](02-workflow.md#red-main)) |
 | close | CI on `main` finished | `close <sha>`: green closes the rows, red counts a failed try |
 | branches | schedule | sweeps merged and closed PR branches |
 | main guard | push | force pushes and merge commits open an issue |

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.1
+
+Corrections after an outside audit of 1.5.0: texts that promised more than the tools did, and tool behaviour that was fixed since.
+
+- Red `main` (02, 04): the alert and the automatic revert judge each workflow's newest run, so a commit that starts no workflow no longer hides a failure under it. New scenario C10 in 12.
+- Backlog (04, 12): one `fail` per claim, so a repeated command counts nothing; a partly refused claim of several rows keeps the others as the session's; stale release pauses a row whose only work is a `Partial:` slice.
+- Quartermaster (04): two edits of one field are not compared; the answer line is described.
+- Stuck pull requests (04, the dispatcher stub): the command is `repair <PR> --apply`, the dispatcher's `REPAIR` line is shown, and the take is a look and a write, not a lock.
+- Handoff (02): past the block limit the handoff file comes before the push.
+- Squash merge (04): a `Partial:` line survives only if the squash message keeps it.
+- 04: Quartermaster's `edit`, `done`, `block` and `reopen` are in the table of commits that skip CI. 12: S01 says what refuses a force push.
+- New in 07: the common settings in `skills.txt` with their defaults.
+
 ## 1.5.0
 
 - New in 04: **Quartermaster**, one writer for the backlog. Agents ask it to add, claim or close a task and it makes the change, so two agents that ask for the same task cannot both get it. Optional; we run it in one repository.
