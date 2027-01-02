@@ -25,7 +25,8 @@ All four must hold, otherwise give it a cheaper place or drop it and say why:
 4. The model gets it wrong without the skill. Text a model wrote from its own knowledge rarely adds anything; the owner's steps, limits and real mistakes do.
 
 ## 2. Find the gap before editing
-One of: a problem mark, a failed or redone task, a failure on two or three realistic tasks run with the current text (or with none), or a measurable defect: over budget, wrong trigger, duplicate, contradiction, stale command. No evidence, no edit.
+One of: a problem mark (an automatic one counts only if the user's words confirm it), a failed or redone task, a failure on two or three realistic tasks run with the current text (or with none), or a measurable defect: over budget, wrong trigger, duplicate, contradiction, stale command. No evidence, no edit.
+First read `references/rejected-edits.md`; for a real failure add its case and see it fail (`references/case-from-failure.md`).
 
 ## 3. Edit within budgets
 - `SKILL.md` about 5 KB at most; detail in `references/`, one level deep, each linked with "read when X".
@@ -36,11 +37,12 @@ One of: a problem mark, a failed or redone task, a failure on two or three reali
 ## 4. Check before and after
 Write tasks and pass criteria before editing, and keep one or two you do not look at while tuning. Fresh context per run, at least two runs each of old text, new text and no skill. Grade by script, else by a fresh agent that does not know which is which, never by the author. Include one prompt that must not trigger the skill.
 - Old is as good: keep old.
+- `helped` or `hurt` needs a difference of at least two answers; less is `no effect`.
 - No skill is as good: the tasks are too easy, take harder ones. Still equal: trim or archive.
 - Cannot run it: write "not measured".
 
 ## 5. Ship
-Commit with the gap, size before and after, and the result: `helped`, `hurt`, `no effect` or `not measured`. `helped` only with a measured comparison.
+Commit with the gap, size before and after, and the result: `helped`, `hurt`, `no effect` or `not measured`. `helped` only with a measured comparison. A dropped edit goes to `references/rejected-edits.md`.
 
 ## Done when
 The change has named evidence, the gate passes, and the result word is recorded.

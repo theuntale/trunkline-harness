@@ -2,7 +2,7 @@
 
 One table of what a working harness must do. **How to test** changes things: use a throwaway repo. **From outside** is read-only: what someone auditing a repository can look at, and it shows that a mechanism exists, not that it works. **Run** means we run this behaviour and it stops or does the thing; **run: warns** means we only report it and the action goes on; **advice** means a recommendation we do not claim to have. A note in brackets says what is narrower than the row. An ID is stable and never reused, so a report or a test can name it.
 
-**Evidence** says how far a mechanism has been taken in the author's private repositories (checked: 2026-12-30). Each level includes the ones before it.
+**Evidence** says how far a mechanism has been taken in the author's private repositories (checked: 2026-12-30; F18 added 2027-01-02). Each level includes the ones before it.
 
 | Level | Meaning |
 |---|---|
@@ -50,6 +50,7 @@ Levels above Specified are the author's statement: the code and the tests are pr
 | F15 | Red `automerge` pull request with `wip: 1` | one repair is offered; after that the queue goes on | leave a pull request red for over an hour, run `dispatch`, take the repair, keep it red | `repair:` setting; marker comments on pull requests | run (only with `repair: on`; the default only reports) | Integrated |
 | F16 | No `dispatch` line, or a wrong value | stale release changes nothing | remove the line, leave a stale claim, run stale release | the release code writes only on `on` | run | Integrated |
 | F17 | Two sessions send a claim of one row to the backlog writer | one `OK`, one `TAKEN`, both runs finish | send both at once | the writer workflow has no concurrency group; a claim test through the writer and one with commands sent at the same time | run | Implemented |
+| F18 | CI is red because the runner was lost, or a checkout or setup step failed | no failed try is counted for the row | claim, push, make a setup step fail | failed step names in the red runs | run | Tested |
 
 ## CI verdict and landing
 

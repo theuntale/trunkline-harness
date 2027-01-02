@@ -18,7 +18,7 @@ Say "no lesson" and stop unless at least one is true:
 - the same manual sequence ran twice;
 - the session cost far more than the task needed.
 
-A one-off that cost nothing is not saved.
+A one-off that cost nothing is not saved. One exception: the user corrected you after a skill was loaded. Record the correction against that skill even once, with their words as the proof; it is a lead for skill-improvement, not yet a reason to edit.
 
 ## 2. The same obstacle twice
 The first time you may work around a failure, limit or broken check, and you name it in the report. The second time, look for its cause at once and fix it, or hand the cause to a separate task. Do not work around it again.

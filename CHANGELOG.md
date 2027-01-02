@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.7.0
+
+A quickstart, and text brought up to date with how the harness works now.
+
+- New [quickstart](docs/quickstart.md): a throwaway repository where a failing check stops a push.
+- 03 and other pages: a failed gate shows the error lines and the last 15 lines, not the last 60 lines.
+- 02: before a push, code meets the real thing once (real data, the real runner or token, concurrent runs).
+- 04 and 12 (new F18): a run that failed in the infrastructure is not a failed try of the task.
+- 11: a new rework definition (a fix counts only when it changes the lines of the earlier commit), code apart from graphics, weekly savings indicators. The published table keeps the older definition.
+- 07, `skill-improvement` and `session-retro`: a behaviour case from a real failure, a journal of rejected edits, old text, new text and no skill compared, and a mark when the user corrects the agent.
+
 ## 1.6.0
 
 How to read the harness, and corrections. Nothing changes in how it works.

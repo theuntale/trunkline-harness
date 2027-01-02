@@ -32,7 +32,7 @@ The agent writes a test that fails now (the switch does not exist yet), then wri
 
 ## 4. Check at the pass, then push
 
-The agent saves its work, then runs the gate. If anything is wrong, the gate shows the last 60 lines, and the agent fixes it. If everything is fine, the gate prints `OK` and records that this exact version passed.
+The agent saves its work, then runs the gate. If anything is wrong, the gate shows the lines that look like errors and the end of the log, and the agent fixes it. If everything is fine, the gate prints `OK` and records that this exact version passed.
 
 When the agent then tries to push, a guard looks for that record. No record, no push.
 

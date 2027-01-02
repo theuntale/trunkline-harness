@@ -46,9 +46,14 @@ The price is a sync script to write and keep, and a pull request per project for
 1. Inventory: usage report, sizes, which projects list it. Rank: marked problems, then used often and heavy.
 2. Find the gap with evidence: a problem mark, a failed run, a baseline failure on 2-3 realistic tasks, or a measurable defect (description too long, size over budget, duplicate, stale tool). No evidence, no edit.
 3. Research sources only for the gap; primary sources first, dates checked, a key claim needs two independent sources or one primary.
-4. Edit within budgets; net size must not grow without a baseline failure that justifies it.
-5. Check before and after on the same tasks, including one should-not-trigger prompt; grade blind where possible.
-6. Ship: one changelog line per change, commit, gate `OK`, push; sync does the rest. Cadence: top three candidates a month, or right after a problem mark; do not polish a skill unused for 60 days: ask the owner whether to archive it (move, never delete).
+4. Before editing, read the **journal of rejected edits** (one line each: skill, what was tried, why it was not taken), so the same idea does not come back without new evidence. For a real failure, first add a behaviour case in another situation than the failure's own and see it fail on the current text; passing already means the skill is not the cause. Proof of a failure is the owner's words or a failed check, never the agent's own account.
+5. Edit within budgets; net size must not grow without a baseline failure that justifies it.
+6. Check before and after: the same cases run with the old text, the new text and no skill, including one should-not-trigger prompt; grade blind where possible.
+7. Ship: one changelog line per change, commit, gate `OK`, push; sync does the rest. Cadence: top three candidates a month, or right after a problem mark; do not polish a skill unused for 60 days: ask the owner whether to archive it (move, never delete).
+
+### Comparing an edit
+
+Ours has a script for step 6: it takes a changed skill's behaviour cases, runs them as old text, new text and no skill, and grades the answers. A difference of fewer than two answers is `no effect`; `helped` and `hurt` need at least two. A second report lists the closest pairs of skills by name and description, so that a person or an agent gives a verdict on possible duplicates. Both only warn. Cost in our cloud sessions: about 85,000 tokens per fresh agent, about 0.5 million per edited skill with two runs, much less where the model can be called directly. We have not measured that this changes how good the skills are: the first comparisons showed `no effect` because the cases were too easy.
 
 ## Intake and reuse (every new skill)
 
@@ -62,7 +67,9 @@ The sync copies skills to every project that lists them, behind each project's o
 
 ## Usage tracking
 
-A tiny local log, written by async hooks, no model, no server; the logging itself uses no network (the ship step below does push to your own repository). Events: skill activated (by the model or by a typed command), activation failed, tool failed later in a session that loaded a skill, a normalised failure signature, session end, an explicit mark, a sync. Fields: schema version, UTC time, event, skill, source, scope, source commit of copies, project folder name, random device id, hashed session id, subagent type. Never prompts, arguments, tool input or output, code, paths or transcripts. One JSONL per month and device; a ship step copies new events to a data branch so cloud sessions count too.
+A tiny local log, written by async hooks, no model, no server; the logging itself uses no network (the ship step below does push to your own repository). Events: skill activated (by the model or by a typed command), activation failed, tool failed later in a session that loaded a skill, a normalised failure signature, session end, an explicit mark, a sync. Fields: schema version, UTC time, event, skill, source, scope, source commit of copies, project folder name, random device id, hashed session id, subagent type. Never stored: prompts, arguments, tool input or output, code, paths or transcripts. One JSONL per month and device; a ship step copies new events to a data branch so cloud sessions count too.
+
+**Owner corrections.** One more hook, on prompt submit, marks the last loaded skill as a problem (flagged as automatic) when the user's prompt opens like a correction, once per skill and session. It reads the prompt to match it and stores none of it. Such a mark is a lead, not evidence: confirm it with the user's words before editing. It works only where session hooks load.
 
 Reports: which skills are used, which are dead weight (unused 14-60 days), problem marks, activation failures, and repeating tool-failure signatures across sessions (a failure that repeats in three or more sessions deserves a rule, test or skill line). Coverage is counted from hook events only, so hookless sessions are reported as unknown, not as unused.
 

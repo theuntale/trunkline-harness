@@ -18,7 +18,7 @@ Agents are fast and forgetful. The harness replaces memory and discipline with m
 
 *One task from goal to `main`: first a risky change that merges by pull request, then what happens when CI turns red.*
 
-**New in 1.5:** [Quartermaster](docs/04-task-factory.md#one-writer-for-the-backlog-quartermaster), one writer for the task backlog, and a [guard for destructive commands](docs/03-gate-and-hooks.md#guard-for-destructive-commands). Both are optional.
+**New in 1.7:** a [quickstart](docs/quickstart.md) that ends in your first refused push, a rework measure that counts only real repairs and keeps [code apart from graphics](docs/11-metrics.md#core-numbers), and a way to [learn from skill failures and compare skill edits](docs/07-skills-system.md#improving-a-skill-the-loop).
 
 The harness starts at a backlog row. Planning before that (requirements, architecture, splitting into tasks) is yours to choose; [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) is one open option, which we have not run together with this harness.
 
@@ -72,7 +72,7 @@ A specification of a harness plus eight agent skills, all text. The harness code
 | Who it is for, and not | [Who it fits](#who-it-fits), [article 05](docs/articles/05-who-it-is-for.md) |
 | Use by a company team | [13](docs/13-enterprise-profile.md): pull requests with human approval, what paid plans add, data and licence questions. A design to pilot, not run with a team |
 | Architecture | the picture above, [01](docs/01-overview.md) |
-| Quick start and requirements | [Try it on an existing repository](#try-it-on-an-existing-repository), [09](docs/09-adopting-with-an-agent.md) |
+| Quick start and requirements | [Quickstart](docs/quickstart.md), [Try it on an existing repository](#try-it-on-an-existing-repository), [09](docs/09-adopting-with-an-agent.md) |
 | Compatibility | Claude Code and GitHub Actions. No matrix of tested versions is kept; a platform fact that depends on a version says so ([03](docs/03-gate-and-hooks.md)) |
 | Security and data access | [10](docs/10-security-model.md); what the usage log records: [07](docs/07-skills-system.md#usage-tracking) |
 | Tests and evidence | [12](docs/12-conformance.md); nothing here can be run |
@@ -102,6 +102,7 @@ A specification of a harness plus eight agent skills, all text. The harness code
 
 | Doc | What it answers |
 |---|---|
+| [Quickstart](docs/quickstart.md) | a throwaway repository where a failing check stops a push |
 | [01 Overview](docs/01-overview.md) | components, who decides what, how they fit together |
 | [02 Daily workflow](docs/02-workflow.md) | one change from claim to green CI; commits, risk changes, red main |
 | [03 The gate and hooks](docs/03-gate-and-hooks.md) | the pre-push gate, session hooks, deny lists: behaviour spec |

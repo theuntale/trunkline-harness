@@ -21,7 +21,7 @@ The context limits (200k, 266k) were set for a large context window; scale them 
 | Search agent on the smallest model | project agent file overrides the built-in |
 | Opus-class only for design, architecture, a bug after two failed cheap tries, the blind judge | explicit `model` on thread start; reason in one line |
 | Top tier only if the owner asks | never default, scheduled or subagent |
-| Deterministic work as scripts | gate prints `OK` or a 60-line tail |
+| Deterministic work as scripts | gate prints `OK` or the error lines and a short tail |
 | Never wait or poll | pre-tool hook denies watch/poll/long sleep and extra blocking CI waits |
 | `/clear` between tasks; `/compact <focus>` only to continue the same task | rule |
 | Concise output style | settings `outputStyle` |

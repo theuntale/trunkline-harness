@@ -11,7 +11,8 @@ Rules: deterministic, no model, no personal data. Counts, ratios and durations o
 | Strong-model share | share of spend on the strong tier; target under 20 % |
 | Median startup context | everything loaded before the first prompt |
 | Runaway sessions | local 120+ [model calls](06-token-economy.md#what-is-counted); cloud over a few dollars in one day |
-| **Rework rate** | commits made by an agent (trailer with the agent name or session) that within 48 h are reverted (`This reverts commit`) or followed by a `fix` commit that touches the same file and either carries the same task ID or edits the same changed lines (overlapping files alone gave a false 62 %: a measuring error); per model, project and week. Fix commits are not counted as base, only as the signal. Squash merges lose the model name, so compare by project and week too |
+| **Rework rate** | commits made by an agent (trailer with the agent name or session) that within 48 h are reverted (`This reverts commit`) or repaired: a `fix` commit changes or removes a line that `git blame` gives to that commit, or inserts between two such lines. A shared file or task ID alone does not count. A base commit is an agent commit that is not itself a fix or revert and touches at least one file of its own (synced copies, backlog, changelog, status, lock and version files, build output and documents other than skill text do not count). Per model, project and week; squash merges lose the model name, so compare by project and week too |
+| **Code rework, graphics apart** | the same rate split into code and graphics or design, guessed from file paths and subject words. Code is the main number: redoing a picture until it looks right is a different process from repairing a defect. An optional `Caught-by: ci\|review\|owner\|self` trailer on a `fix` says who found it |
 | CI red-after-push | agent commits whose own check runs finished red |
 | Claim to green time | claim commit to green CI of the task commit |
 | Queue time p90 | wait for a runner per workflow |
@@ -25,7 +26,7 @@ Our rework rate is not the industry "deployment rework rate" (unplanned releases
 
 ## Digest
 
-Daily for the owner: done tasks (sha, CI), reverts and blocked rows, owner queue, red or pending main, tokens and cost, strong-model sessions with titles, one proposed process change with its measured reason. Weekly standing issue: KPI table for 7 days, PRs stuck without `automerge` or `needs-owner`, risk audit.
+Daily for the owner: done tasks (sha, CI), reverts and blocked rows, owner queue, red or pending main, tokens and cost, strong-model sessions with titles, one proposed process change with its measured reason. Weekly standing issue: KPI table for 7 days with the savings indicators against the week before (spend, sessions, cost per session, strong-model share, share of sessions from $5, cache read and write per session, coordinator sessions, split by project), PRs stuck without `automerge` or `needs-owner`, risk audit.
 
 ## Dashboard
 
@@ -71,7 +72,7 @@ How the numbers are counted:
 - **Confirmed green, % of all commits:** the same green commits divided by decided plus undecided ones. It answers another question (how many commits have a green result of their own); an undecided commit is not a bad one, a later batch may have checked it.
 - **PR open to merge:** merged pull requests, by merge day.
 - **Red main:** from the first failed check on main to the next green run of the same workflow, earlier attempts of rerun runs included, overlaps within a repository counted once. Only check workflows are counted.
-- **Rework:** an agent commit reverted, or repaired by a `fix` commit on the same task or the same lines, within 48 hours. The last 48 hours are left out. Before the harness most commits had no `fix:` prefix, so that period cannot be compared.
+- **Rework:** an agent commit reverted, or repaired by a `fix` commit on the same task or the same lines, within 48 hours. This table was counted with this older, looser definition; do not compare it with numbers from the [definition above](#core-numbers), which gives lower ones. The last 48 hours are left out. Before the harness most commits had no `fix:` prefix, so that period cannot be compared.
 - **Better or worse:** days are resampled within each period; a difference is called only when its 95 % interval does not include zero. With three to seven days per period this is a weak test.
 - **Not shown: tokens and cost per accepted task.** Session costs were recorded for too few sessions on most days to give an honest daily number.
 
